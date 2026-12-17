@@ -1,5 +1,5 @@
 -- Planifie l'envoi des notifications Discord toutes les 5 minutes.
--- À exécuter une fois dans l'éditeur SQL de Supabase. Remplacez <PROJET> par la référence du projet.
+-- À exécuter une fois dans l'éditeur SQL de Supabase, en mettant la référence du projet dans l'URL ci-dessous.
 -- Le secret partagé entre le cron et la fonction est généré et rangé dans le coffre (Vault) :
 -- personne n'a à le copier.
 CREATE EXTENSION IF NOT EXISTS pg_cron;
