@@ -23,7 +23,7 @@ export async function render(el, r) {
         <section class="panel"><div class="panel__head"><h2>${esc(t('manage.announcement'))}</h2></div>
           <form class="panel__body form" id="annForm" novalidate>
             <p class="faint small">${esc(t('manage.announcement_help'))}</p>
-            <textarea class="input" name="announcement" rows="3" maxlength="1000" placeholder="${esc(t('manage.announcement_ph'))}">${esc(team.announcement || '')}</textarea>
+            <textarea class="input" name="announcement" data-rich="compact" rows="3" maxlength="4000" placeholder="${esc(t('manage.announcement_ph'))}">${esc(team.announcement || '')}</textarea>
             <div class="row"><span class="faint small spacer">${team.announcement_at ? esc(t('manage.published', { when: fmt.relative(team.announcement_at) })) : ''}</span>
               ${team.announcement ? `<button class="btn btn--ghost" type="button" id="clearAnn">${esc(t('manage.clear'))}</button>` : ''}
               <button class="btn btn--primary" type="submit">${esc(t('manage.publish'))}</button></div>
@@ -51,7 +51,7 @@ export async function render(el, r) {
         <section class="panel"><div class="panel__head"><h2>${esc(t('manage.notes'))}</h2>${icon('lock')}</div>
           <form class="panel__body form" id="notesForm" novalidate>
             <p class="faint small">${esc(t('manage.notes_help'))}</p>
-            <textarea class="input" name="body" rows="10" maxlength="20000" placeholder="${esc(t('manage.notes_ph'))}">${esc(notes?.body || '')}</textarea>
+            <textarea class="input" name="body" data-rich rows="10" maxlength="60000" placeholder="${esc(t('manage.notes_ph'))}">${esc(notes?.body || '')}</textarea>
             <div class="row"><span class="faint small spacer">${notes?.updated_at ? esc(t('compositions.updated', { when: fmt.relative(notes.updated_at) })) : ''}</span>
               <button class="btn btn--primary" type="submit">${esc(t('common.save'))}</button></div>
           </form></section>

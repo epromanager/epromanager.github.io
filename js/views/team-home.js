@@ -4,6 +4,7 @@ import { sb, q, rpc } from '../core/api.js';
 import { t, fmt } from '../core/i18n.js';
 import { state, teamById, directory, uid, can } from '../core/store.js';
 import { esc, icon, avatar, teamMark, gameChip, loading, emptyState, safeColor } from '../core/ui.js';
+import { richView } from '../core/rich.js';
 import { listEvents, colorOf, rsvpButtons, bindRsvp, openEventDetails, myPart, availabilityOn } from '../core/events.js';
 import { startOfWeek } from './planning.js';
 import { teamHref } from '../app.js';
@@ -48,7 +49,7 @@ export async function render(el, r) {
             ${team.description ? `<span>${esc(team.description)}</span>` : ''}</p></div>
       </div>
 
-      ${team.announcement ? `<section class="announce">${icon('megaphone')}<div><p>${esc(team.announcement)}</p>
+      ${team.announcement ? `<section class="announce">${icon('megaphone')}<div>${richView(team.announcement)}
         ${team.announcement_at ? `<small>${esc(fmt.relative(team.announcement_at))}</small>` : ''}</div></section>` : ''}
 
       ${toAnswer.length ? `<section class="confirm" aria-labelledby="cfTitle">

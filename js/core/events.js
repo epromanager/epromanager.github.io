@@ -4,6 +4,7 @@ import { rpc } from './api.js';
 import { t, fmt } from './i18n.js';
 import { state, categories, directory, person, teamById, teamsWith, can, uid } from './store.js';
 import { esc, icon, avatar, safeUrl, safeColor, openModal, closeModal, confirmDialog, busy, formData, toast, toastError, toLocalInput, fromLocalInput, teamMark } from './ui.js';
+import { richView } from './rich.js';
 
 export const listEvents = (from, to, teamId = null) =>
   rpc('list_events', { p_org: state.ctx.org.id, p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString(), p_team: teamId });
@@ -149,7 +150,7 @@ export async function openEventDetails(ev, onChange) {
               ${link ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${icon('link')} ${esc(t('events.open_link'))}</a>` : ''}</div>
           </div>
         </div>
-        ${ev.description ? `<p class="muted" style="white-space:pre-wrap;margin:0">${esc(ev.description)}</p>` : ''}
+        ${ev.description ? richView(ev.description, 'muted') : ''}
         ${me && open ? `<div class="myanswer">
           <div class="myanswer__txt"><p class="label">${esc(t('events.your_answer'))}</p>
             ${myAv ? `<p class="faint small">${esc(t(`events.av_hint.${myAv}`))}</p>` : ''}</div>
@@ -240,7 +241,7 @@ export async function openEventForm({ event = null, start = null, teamId = null,
           <label class="field"><span>${esc(t('events.location'))}</span><input name="location" maxlength="80" value="${esc(event?.location || '')}" placeholder="Discord, LAN…"></label>
           <label class="field"><span>${esc(t('events.link'))}</span><input type="url" name="link_url" maxlength="300" value="${esc(event?.link_url || '')}" placeholder="https://"></label>
         </div>
-        <label class="field"><span>${esc(t('events.description'))}</span><textarea name="description" maxlength="2000">${esc(event?.description || '')}</textarea></label>
+        <label class="field"><span>${esc(t('events.description'))}</span><textarea name="description" data-rich="compact" maxlength="8000">${esc(event?.description || '')}</textarea></label>
         ${event ? `<label class="check"><input type="checkbox" name="cancelled"${event.status === 'cancelled' ? ' checked' : ''}>${esc(t('events.mark_cancelled'))}</label>` : ''}
       </form>`,
     footer: `<button class="btn btn--ghost" data-close>${esc(t('common.cancel'))}</button>

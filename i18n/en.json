@@ -870,9 +870,6 @@
   "category": "Type",
   "pinned": "Pin at the top",
   "content": "Content",
-  "write": "Write",
-  "preview": "Preview",
-  "md_help": "Markdown: # Title, **bold**, *italic*, - list, [link](https://…)",
   "updated_by": "updated by {who} {when}",
   "delete_text": "\"{title}\" will be deleted.",
   "cat": {
@@ -1541,7 +1538,6 @@
   "help_center": "Help center",
   "contact": "Contact support",
   "idea": "Suggest an idea",
-  "changelog": "What's new",
   "account": "My account"
  },
  "notif": {
@@ -1673,8 +1669,6 @@
    "contact_text": "A bug, a question, an account issue.",
    "ideas": "Suggest an idea",
    "ideas_text": "Vote for the features you want next.",
-   "news": "What's new",
-   "news_text": "What changed in version {v}.",
    "faq": "Frequently asked questions",
    "no_result": "No answer matches.",
    "ask": "Ask the support team",
@@ -1768,12 +1762,6 @@
    "title": "Support queue",
    "subtitle": "Every user request, most urgent first.",
    "empty": "No requests in this queue."
-  },
-  "changelog": {
-   "title": "What's new",
-   "subtitle": "What's changing in E-Team Manager.",
-   "latest": "Latest version",
-   "idea": "Missing a feature?"
   }
  },
  "ideas": {
@@ -1832,5 +1820,28 @@
   "answered_help": "Share of invitations the player answered",
   "late": "Late",
   "absent": "Absences"
+ },
+ "rich": {
+  "toolbar": "Formatting",
+  "p": "Normal text",
+  "h2": "Heading",
+  "h3": "Subheading",
+  "bold": "Bold (Ctrl+B)",
+  "italic": "Italic (Ctrl+I)",
+  "underline": "Underline (Ctrl+U)",
+  "strikeThrough": "Strikethrough",
+  "ul": "Bulleted list  ( - )",
+  "ol": "Numbered list  ( 1. )",
+  "check": "Checklist  ( [] )",
+  "blockquote": "Quote  ( > )",
+  "code": "Code block",
+  "link": "Link",
+  "hr": "Divider  ( --- )",
+  "placeholder": "Write here… “#” for a heading, “-” for a list, “[]” for a checklist.",
+  "placeholder_doc": "Start writing… “#” heading, “##” subheading, “-” list, “[]” checklist, “>” quote.",
+  "link_select": "Select the text to turn into a link first.",
+  "link_prompt": "Link address (https://…)",
+  "near_limit": "{n} characters left",
+  "too_long": "Text too long ({n} characters left)"
  }
 }

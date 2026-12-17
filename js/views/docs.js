@@ -1,33 +1,15 @@
-// Documents internes (Markdown simple, rendu sécurisé)
+// Documents internes : éditeur enrichi façon Notion, rendu sécurisé
 import { sb, q } from '../core/api.js';
 import { t, fmt } from '../core/i18n.js';
 import { state, uid, can, activeTeams, teamById, person, directory } from '../core/store.js';
 import { esc, icon, busy, formData, toast, toastError, loading, emptyState, confirmDialog } from '../core/ui.js';
 import { orgHref, go } from '../app.js';
+import { richHtml } from '../core/rich.js';
 
 const CATS = ['note', 'meeting', 'guide', 'strategy', 'other'];
 
-// Markdown minimal : on échappe TOUT d'abord, puis on ajoute un balisage limité.
-export function md(src) {
-  const lines = esc(src || '').split('\n');
-  const out = []; let list = null;
-  const inline = s => s
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
-  for (const l of lines) {
-    let m;
-    if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { close(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); }
-    else if ((m = l.match(/^\s*[-*]\s+(.*)$/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); }
-    else if ((m = l.match(/^\s*\d+\.\s+(.*)$/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); }
-    else if (!l.trim()) close();
-    else { close(); out.push(`<p>${inline(l)}</p>`); }
-  }
-  close();
-  return out.join('');
-}
+// Ancien contenu Markdown : converti en HTML au premier affichage (voir core/rich.js)
+export const md = src => richHtml(src);
 
 // Espace d'équipe : documents de l'équipe ; administration : documents de la structure
 let scopeTeam = null;
@@ -80,7 +62,7 @@ export async function render(el, r, opts = {}) {
       <p class="faint small">${esc(t(`docs.cat.${doc.category}`))} · ${esc(doc.team_id ? teamById(doc.team_id)?.name || '' : t('tasks.whole_org'))} ·
         ${esc(t('docs.updated_by', { who: person(doc.updated_by || doc.created_by)?.display_name || '—', when: fmt.relative(doc.updated_at) }))}</p></div>
       ${canEdit ? `<a class="btn btn--sm" href="${orgHref('docs', doc.id, 'edit')}">${icon('edit')}${esc(t('common.edit'))}</a>` : ''}</div>
-    <div class="panel__body doc-body">${md(doc.body) || `<p class="faint">${esc(t('docs.blank'))}</p>`}</div>`;
+    <div class="panel__body doc-body rich">${md(doc.body) || `<p class="faint">${esc(t('docs.blank'))}</p>`}</div>`;
 }
 
 function editor(pane, doc) {
@@ -94,21 +76,13 @@ function editor(pane, doc) {
           <option value="staff"${doc?.audience === 'staff' ? ' selected' : ''}>${esc(t('tasks.audience_staff'))}</option></select></label>
       </div>
       <label class="check"><input type="checkbox" name="pinned"${doc?.pinned ? ' checked' : ''}>${esc(t('docs.pinned'))}</label>
-      <div class="field"><div class="row"><span class="label spacer">${esc(t('docs.content'))}</span>
-        <div class="seg"><button type="button" data-m="write" class="active">${esc(t('docs.write'))}</button><button type="button" data-m="preview">${esc(t('docs.preview'))}</button></div></div>
-        <textarea name="body" class="doc-editor" maxlength="50000" placeholder="${esc(t('docs.md_help'))}">${esc(doc?.body || '')}</textarea>
-        <div class="doc-body note" id="preview" hidden></div></div>
+      <div class="field"><span class="label">${esc(t('docs.content'))}</span>
+        <textarea name="body" data-rich="doc" maxlength="150000" aria-label="${esc(t('docs.content'))}" placeholder="${esc(t('rich.placeholder_doc'))}">${esc(doc?.body || '')}</textarea></div>
       <div class="row">${doc ? `<button type="button" class="btn btn--danger" id="delDoc">${icon('trash')}</button>` : ''}<span class="spacer"></span>
         <a class="btn btn--ghost" href="${orgHref('docs', doc?.id || '')}">${esc(t('common.cancel'))}</a>
         <button class="btn btn--primary" type="submit">${esc(t('common.save'))}</button></div>
     </form>`;
   const form = pane.querySelector('#docForm');
-  pane.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
-    const prev = b.dataset.m === 'preview';
-    pane.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('active', x === b));
-    form.body.hidden = prev; const p = pane.querySelector('#preview'); p.hidden = !prev;
-    if (prev) p.innerHTML = md(form.body.value) || `<p class="faint">${esc(t('docs.blank'))}</p>`;
-  }));
   form.addEventListener('submit', e => {
     e.preventDefault(); if (!form.reportValidity()) return;
     const v = formData(form);

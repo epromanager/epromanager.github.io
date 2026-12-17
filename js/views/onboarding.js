@@ -1,7 +1,7 @@
 // Création d'une structure + premières équipes : #/new
 import { sb, q, rpc } from '../core/api.js';
 import { t, getLocale } from '../core/i18n.js';
-import { esc, safeColor, formData, busy, toast, toastError, loading } from '../core/ui.js';
+import { esc, safeColor, gameMark, formData, busy, toast, toastError, loading } from '../core/ui.js';
 import { state, loadOrgs } from '../core/store.js';
 import { go } from '../app.js';
 
@@ -29,7 +29,7 @@ export async function render(el) {
         <div class="field"><span>${esc(t('onboarding.games'))}</span>
           <small>${esc(t('onboarding.games_help'))}</small>
           <div class="game-pick">${games.map(g => `
-            <label style="--g:${safeColor(g.color)}"><input type="checkbox" name="games" value="${esc(g.id)}" data-multi>${esc(g.name)}</label>`).join('')}</div></div>
+            <label style="--g:${safeColor(g.color)}"><input type="checkbox" name="games" value="${esc(g.id)}" data-multi>${gameMark(g, 28)}${esc(g.name)}</label>`).join('')}</div></div>
         <div class="row"><span class="spacer"></span>
           <button class="btn btn--primary btn--lg" type="submit">${esc(t('onboarding.submit'))}</button></div>
       </div></form>

@@ -15,6 +15,7 @@ import { bindTopbar, refreshCounts } from './core/topbar.js';
 import { esc, icon, avatar, orgMark, teamMark, toast, toastError, openModal, closeModal, busy, $, $$ } from './core/ui.js';
 import { needsMfa } from './core/mfa.js';
 import { poolsLabel } from './core/game.js';
+import { watchRich } from './core/rich.js';
 
 // ── Pages hors structure ──────────────────────────────────────────
 const SOLO = {
@@ -30,11 +31,13 @@ const PUBLIC = new Set(['login', 'signup', 'forgot', 'reset', 'invite']);
 
 // ── Espace d'équipe ───────────────────────────────────────────────
 // group : team (haut du menu) · manage (« Équipe ») · work (« Espace de travail »)
+// Jeux sans compositions à préparer (pas de personnages à choisir avant le match)
+const NO_COMPOSITIONS = new Set(['counter-strike-2', 'rocket-league']);
 const TEAM_SECTIONS = [
   { key: 'home',         icon: 'home',     group: 'team', tab: true, load: () => import('./views/team-home.js') },
   { key: 'planning',     icon: 'calendar', group: 'team', tab: true, load: () => import('./views/planning.js') },
   { key: 'availability', icon: 'clock',    group: 'team', tab: true, load: () => import('./views/availability.js') },
-  { key: 'compositions', icon: 'layers',   group: 'team', tab: true, load: () => import('./views/compositions.js') },
+  { key: 'compositions', icon: 'layers',   group: 'team', tab: true, need: team => !NO_COMPOSITIONS.has(team.game.slug), load: () => import('./views/compositions.js') },
   { key: 'pools',        icon: 'star',     group: 'team', need: team => team.game.has_characters, load: () => import('./views/pools.js') },
   { key: 'stats',        icon: 'chart',    group: 'team', load: () => import('./views/team-stats.js') },
   { key: 'coaching',     icon: 'target',   group: 'team', load: () => import('./views/coaching.js') },
@@ -345,7 +348,7 @@ function sideFoot(ctx, team) {
 // Coquille « Mon compte & support » : on garde un chemin de retour vers la dernière structure
 const ACCOUNT_NAV = [
   { area: 'account', group: 'account', items: [['profile', 'user'], ['games', 'trophy'], ['connections', 'link'], ['notifications', 'bell'], ['preferences', 'settings'], ['security', 'shield'], ['privacy', 'lock']] },
-  { area: 'support', group: 'support', items: [['help', 'help'], ['tickets', 'message'], ['ideas', 'bulb'], ['changelog', 'sparkle']] },
+  { area: 'support', group: 'support', items: [['help', 'help'], ['tickets', 'message'], ['ideas', 'bulb']] },
 ];
 function accountSidebar(r) {
   let last = null;
@@ -380,7 +383,6 @@ function topbarRight() {
         <a role="menuitem" href="#/support/help">${icon('help')}<span>${esc(t('topbar.help_center'))}</span></a>
         <a role="menuitem" href="#/support/tickets/new">${icon('message')}<span>${esc(t('topbar.contact'))}</span></a>
         <a role="menuitem" href="#/support/ideas">${icon('bulb')}<span>${esc(t('topbar.idea'))}</span></a>
-        <a role="menuitem" href="#/support/changelog">${icon('sparkle')}<span>${esc(t('topbar.changelog'))}</span></a>
       </div>
     </div>
     <div class="tb-pop">
@@ -483,6 +485,7 @@ supabaseAnonKey: 'sb_publishable_...'</pre>` : `<button class="btn btn--primary"
 // ── Démarrage ─────────────────────────────────────────────────────
 async function start() {
   await initI18n();
+  watchRich();
   if (isConfigured()) {
     await loadSession();
     // Nettoie l'URL : jetons d'authentification et ?invite= ne doivent pas rester dans l'historique

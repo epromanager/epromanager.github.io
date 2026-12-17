@@ -315,7 +315,7 @@ export async function render(el, r) {
           roleF = b.dataset.r; panel.querySelectorAll('#cRoles button').forEach(x => x.classList.toggle('active', x === b)); drawPicker();
         }));
       } else {
-        panel.innerHTML = `<textarea class="input" id="cNote" rows="9" maxlength="6000" ${ro ? 'disabled' : ''} placeholder="${esc(ro ? t('compositions.no_note') : t('compositions.note_ph', { tab: noteLabel(tab) }))}" style="min-height:200px">${esc(current.notes_tabs?.[tab] || '')}</textarea>`;
+        panel.innerHTML = `<textarea class="input" id="cNote" data-rich rows="9" maxlength="12000" ${ro ? 'disabled' : ''} placeholder="${esc(ro ? t('compositions.no_note') : t('compositions.note_ph', { tab: noteLabel(tab) }))}" style="min-height:200px">${esc(current.notes_tabs?.[tab] || '')}</textarea>`;
         panel.querySelector('#cNote').addEventListener('input', e => { current.notes_tabs[tab] = e.target.value; dirty = true; });
       }
       el.querySelectorAll('#cdTabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; drawTabs(); }));

@@ -19,7 +19,8 @@ const getJson = url => withTimeout(fetch(url, { credentials: 'omit' })).then(r =
 //  - LoL : Data Dragon (Riot) · Valorant : valorant-api.com · Overwatch 2 : OverFast API
 //    → portraits officiels, et nouveaux personnages ajoutés automatiquement dès leur sortie.
 //  - Rainbow Six Siege : icônes d'opérateurs hébergées avec le site (paquet r6operators, licence MIT).
-//  - Apex, CS2, Rocket League : pas de source d'images libre → pastilles avec initiales.
+//  - Apex Legends : portraits carrés du wiki communautaire Apex Legends (apexlegends.wiki.gg).
+//  - CS2, Rocket League : pas de personnages.
 // En cas d'échec réseau, le catalogue de la base (tools/games.py) prend le relais, sans images.
 const ASSETS = new URL('../../assets/games/', import.meta.url).href;
 const LIVE = {
@@ -41,6 +42,10 @@ const LIVE = {
 const STATIC_IMG = {
   'rainbow-six-siege': { ids: new Set('ace alibi amaru aruni ash azami bandit blackbeard blitz brava buck capitao castle caveira clash deimos denari doc dokkaebi echo ela fenrir finka flores frost fuze glaz goyo gridlock grim hibana iana iq jackal jager kaid kali kapkan lesion lion maestro maverick melusi mira montagne mozzie mute nokk nomad oryx osa pulse ram rauora rook sens sentry skopos sledge smoke solis striker tachanka thatcher thermite thorn thunderbird tubarao twitch valkyrie vigil wamai warden ying zero zofia'.split(' ')),
     img: id => `${ASSETS}r6/${id}.svg`, cls: 'is-icon' },
+};
+// Portraits chargés à partir du nom du personnage
+const NAMED_IMG = {
+  'apex-legends': name => `https://apexlegends.wiki.gg/images/thumb/Portrait_${encodeURIComponent(name.replace(/ /g, '_'))}_square.png/120px-Portrait_${encodeURIComponent(name.replace(/ /g, '_'))}_square.png`,
 };
 const COMPETITIVE_OW = new Set(['control', 'escort', 'hybrid', 'push', 'flashpoint', 'clash']);
 const LIVE_MAPS = {
@@ -75,6 +80,8 @@ export async function characters(game) {
           }
         } catch { /* hors ligne : catalogue local */ }
       }
+      const named = NAMED_IMG[game.slug];
+      if (named) list.forEach(c => { if (!c.img) c.img = named(c.name); });
       const st = STATIC_IMG[game.slug];
       if (st) list.forEach(c => { if (!c.img && st.ids.has(c.id)) { c.img = st.img(c.id); c.icon = true; } });
       list.sort((a, b) => a.name.localeCompare(b.name));

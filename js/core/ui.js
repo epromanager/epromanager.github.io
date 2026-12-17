@@ -117,19 +117,33 @@ export function orgMark(org, size = 40) {
     : `<span class="org-mark org-mark--ph${(org?.tag || '').length > 3 ? ' org-mark--long' : ''}" style="--s:${size}px;--c:${safeColor(org?.accent_color, '#FF6B1A')}">${esc(org?.tag || initials(org?.name))}</span>`;
 }
 
-export function teamMark(team, size = 32) {
-  const url = logoSrc(team?.logo_url);
+// Logos officiels des jeux (blanc, recadrés à l'identique) : assets/games/logos/<slug>.svg
+const GAME_LOGOS = new Set(['league-of-legends', 'valorant', 'counter-strike-2', 'overwatch-2', 'rainbow-six-siege', 'apex-legends', 'rocket-league']);
+const LOGO_BASE = new URL('../../assets/games/logos/', import.meta.url).href;
+export const gameLogoUrl = game => (game?.slug && GAME_LOGOS.has(game.slug) ? `${LOGO_BASE}${game.slug}.svg` : null);
+
+/** Pastille d'un jeu : son logo blanc sur sa couleur (ou son sigle si le logo manque). */
+export function gameMark(game, size = 32) {
+  const url = gameLogoUrl(game);
+  const c = safeColor(game?.color, '#64748B');
   return url
-    ? `<img class="org-mark team-mark" src="${esc(url)}" alt="" style="--s:${size}px">`
-    : (() => {
-      // Pastille : le sigle court du jeu (LoL, VAL, CS2…) ou le tag de l'équipe s'il est court
-      const label = (team?.tag && team.tag.length <= 3 ? team.tag : team?.game?.short_name) || initials(team?.name);
-      return `<span class="org-mark org-mark--ph team-mark${label.length > 3 ? ' org-mark--long' : ''}" style="--s:${size}px;--c:${safeColor(team?.color || team?.game?.color, '#64748B')}">${esc(label)}</span>`;
-    })();
+    ? `<span class="org-mark game-mark" style="--s:${size}px;--c:${c}" title="${esc(game?.name || '')}"><img src="${esc(url)}" alt="" draggable="false"></span>`
+    : `<span class="org-mark org-mark--ph" style="--s:${size}px;--c:${c}">${esc(game?.short_name || initials(game?.name))}</span>`;
 }
 
-export const gameChip = game =>
-  `<span class="game-chip" style="--g:${safeColor(game?.color)}">${esc(game?.short_name || game?.name || '')}</span>`;
+export function teamMark(team, size = 32) {
+  const url = logoSrc(team?.logo_url);
+  if (url) return `<img class="org-mark team-mark" src="${esc(url)}" alt="" style="--s:${size}px">`;
+  // Sans logo d'équipe : le logo du jeu sur sa couleur
+  if (gameLogoUrl(team?.game)) return gameMark({ ...team.game, color: team?.color || team?.game?.color }, size).replace('class="org-mark game-mark"', 'class="org-mark game-mark team-mark"');
+  const label = (team?.tag && team.tag.length <= 3 ? team.tag : team?.game?.short_name) || initials(team?.name);
+  return `<span class="org-mark org-mark--ph team-mark${label.length > 3 ? ' org-mark--long' : ''}" style="--s:${size}px;--c:${safeColor(team?.color || team?.game?.color, '#64748B')}">${esc(label)}</span>`;
+}
+
+export const gameChip = game => {
+  const url = gameLogoUrl(game);
+  return `<span class="game-chip" style="--g:${safeColor(game?.color)}">${url ? `<img src="${esc(url)}" alt="" draggable="false">` : ''}${esc(game?.short_name || game?.name || '')}</span>`;
+};
 
 // ── Erreurs serveur → messages lisibles ─────────────────────────
 export function errorMessage(err) {

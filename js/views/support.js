@@ -4,7 +4,7 @@ import { t, fmt, getLocale } from '../core/i18n.js';
 import { state } from '../core/store.js';
 import { esc, icon, busy, formData, toast, toastError, confirmDialog, openModal, closeModal, loading, emptyState } from '../core/ui.js';
 import { go } from '../app.js';
-import { CHANGELOG, VERSION } from '../data/changelog.js';
+import { VERSION } from '../data/version.js';
 import { FAQ } from '../data/faq.js';
 
 const CATS = [['bug', 'activity'], ['question', 'help'], ['account', 'user'], ['billing', 'star'], ['other', 'message']];
@@ -18,7 +18,6 @@ export async function render(el, r) {
   if (page === 'help') return help(el);
   if (page === 'tickets') return id === 'new' ? newTicket(el, r) : id ? ticket(el, id, false) : tickets(el);
   if (page === 'ideas') return ideas(el, r);
-  if (page === 'changelog') return changelog(el);
   if (page === 'inbox') {
     if (!state.staff) return go('#/support/help');
     return id ? ticket(el, id, true) : inbox(el, r);
@@ -44,7 +43,6 @@ async function help(el) {
       <div class="hcards">
         <a class="hcard" href="#/support/tickets/new">${icon('message')}<strong>${esc(t('support.help.contact'))}</strong><span>${esc(t('support.help.contact_text'))}</span></a>
         <a class="hcard" href="#/support/ideas">${icon('bulb')}<strong>${esc(t('support.help.ideas'))}</strong><span>${esc(t('support.help.ideas_text'))}</span></a>
-        <a class="hcard" href="#/support/changelog">${icon('sparkle')}<strong>${esc(t('support.help.news'))}</strong><span>${esc(t('support.help.news_text', { v: VERSION }))}</span></a>
       </div>
       <div class="grid grid--main">
         <section class="panel"><div class="panel__head"><h2>${esc(t('support.help.faq'))}</h2></div>
@@ -362,19 +360,3 @@ function manageIdea(x, onDone) {
   });
 }
 
-// ── Nouveautés ────────────────────────────────────────────────────
-function changelog(el) {
-  const L = lang();
-  el.innerHTML = `
-    <div class="page page--narrow">
-      ${head(t('support.changelog.title'), t('support.changelog.subtitle'))}
-      <ol class="releases">${CHANGELOG.map((r, i) => `
-        <li class="release">
-          <div class="release__meta"><span class="release__v">v${esc(r.version)}</span><time datetime="${esc(r.date)}">${esc(fmt.date(r.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</time>
-            ${i === 0 ? `<span class="pill pill--accent">${esc(t('support.changelog.latest'))}</span>` : ''}</div>
-          <div class="release__body"><h2>${esc(r[L].title)}</h2>
-            <ul>${r[L].items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-        </li>`).join('')}</ol>
-      <p class="faint small">${esc(t('support.changelog.idea'))} <a class="link" href="#/support/ideas">${esc(t('support.help.ideas'))}</a></p>
-    </div>`;
-}

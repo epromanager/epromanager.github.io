@@ -158,7 +158,7 @@ function matchForm(team, mt, comps, onDone) {
         <label class="field"><span>${esc(t('matches.competition'))}</span><input name="competition" maxlength="60" value="${esc(mt?.competition || '')}"></label>
         <label class="field"><span>${esc(t('matches.vod'))}</span><input type="url" name="vod_url" maxlength="300" placeholder="https://" value="${esc(mt?.vod_url || '')}"></label>
       </div>
-      <label class="field"><span>${esc(t('matches.notes'))}</span><textarea name="notes" maxlength="4000">${esc(mt?.notes || '')}</textarea></label>
+      <label class="field"><span>${esc(t('matches.notes'))}</span><textarea name="notes" data-rich="compact" maxlength="12000">${esc(mt?.notes || '')}</textarea></label>
     </form>`,
     footer: `${mt ? `<button class="btn btn--danger" data-del aria-label="${esc(t('common.delete'))}">${icon('trash')}</button><span class="spacer"></span>` : ''}
       <button class="btn btn--ghost" data-close>${esc(t('common.cancel'))}</button>

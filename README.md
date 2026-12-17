@@ -12,7 +12,7 @@ Plateforme web de gestion de structures esport, sur le modèle de la plateforme 
 - **Convocations** : chaque événement convoque le roster ; chacun répond présent, en retard ou absent (raison visible du staff seulement). Le staff voit les dispos de chaque convoqué en créant l'événement, relance les retardataires, pointe les présences ; un changement d'horaire remet les réponses à zéro et prévient tout le monde. Fiabilité par joueur dans les statistiques.
 - **Notifications** dans l'application (cloche), réglables par chacun.
 - **Mon compte** : profil, comptes de jeu, connexions (Discord), notifications, préférences (langue, fuseau, format horaire, affichage compact, animations réduites), sécurité (A2F, mot de passe, sessions), données (export JSON, demande de suppression).
-- **Aide & support** : centre d'aide (FAQ avec recherche), demandes au support (tickets avec fil de discussion, statut, note), idées avec votes, page Nouveautés ; **file du support** pour l'équipe E-Team Manager (notes internes, priorité, contexte technique).
+- **Aide & support** : centre d'aide (FAQ avec recherche), demandes au support (tickets avec fil de discussion, statut, note), idées avec votes ; **file du support** pour l'équipe E-Team Manager (notes internes, priorité, contexte technique).
 - **Offre & usage** : offres mensuelles / annuelles, comparatif détaillé, facturation (prête, désactivée).
 
 - Front : HTML + JavaScript (modules ES), sans étape de build. Hébergeable sur n'importe quel hébergement statique (GitHub Pages par défaut).
@@ -25,7 +25,7 @@ Plateforme web de gestion de structures esport, sur le modèle de la plateforme 
 ```
 index.html, fr/          Pages publiques (générées par tools/build-landing.py)
 app/index.html           Application (route /app/)
-js/                      Code de l'application (core/, views/, data/ = FAQ et nouveautés, vendor/supabase.js)
+js/                      Code de l'application (core/, views/, data/ = FAQ et version, vendor/supabase.js)
 css/app.css, site.css    Styles application / pages publiques
 i18n/                    Traductions + languages.json
 supabase/migrations/     Schéma, sécurité, données de base (à exécuter dans l'ordre)

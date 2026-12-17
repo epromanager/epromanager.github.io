@@ -26,7 +26,7 @@ export async function render(el) {
         <thead><tr><th>${esc(t('teams.team'))}</th><th>${esc(t('teams.game'))}</th><th>${esc(t('teams.members'))}</th><th></th></tr></thead>
         <tbody>${teams.map(tm => `
           <tr${tm.archived ? ' class="faint"' : ''}>
-            <td><a class="person" href="${orgHref('team', tm.id)}"><span class="org-mark org-mark--ph" style="--s:32px;--c:${safeColor(tm.color || tm.game.color)}">${esc(tm.tag || tm.game.short_name || '')}</span>
+            <td><a class="person" href="${orgHref('team', tm.id)}">${teamMark(tm, 32)}
               <span class="person__txt"><strong>${esc(tm.name)}</strong>${tm.archived ? `<small>${esc(t('teams.archived'))}</small>` : ''}</span></a></td>
             <td>${gameChip(tm.game)} <span class="muted small">${esc(tm.game.name)}</span></td>
             <td class="num">${counts[tm.id] ?? '—'}</td>

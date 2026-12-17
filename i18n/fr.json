@@ -870,9 +870,6 @@
   "category": "Type",
   "pinned": "Épingler en haut",
   "content": "Contenu",
-  "write": "Écrire",
-  "preview": "Aperçu",
-  "md_help": "Markdown : # Titre, **gras**, *italique*, - liste, [lien](https://…)",
   "updated_by": "modifié par {who} {when}",
   "delete_text": "« {title} » sera supprimé.",
   "cat": {
@@ -1541,7 +1538,6 @@
   "help_center": "Centre d'aide",
   "contact": "Contacter le support",
   "idea": "Proposer une idée",
-  "changelog": "Nouveautés",
   "account": "Mon compte"
  },
  "notif": {
@@ -1673,8 +1669,6 @@
    "contact_text": "Un bug, une question, un souci de compte.",
    "ideas": "Proposer une idée",
    "ideas_text": "Votez pour les fonctionnalités que vous voulez voir arriver.",
-   "news": "Nouveautés",
-   "news_text": "Ce qui a changé dans la version {v}.",
    "faq": "Questions fréquentes",
    "no_result": "Aucune réponse ne correspond.",
    "ask": "Posez la question au support",
@@ -1768,12 +1762,6 @@
    "title": "File du support",
    "subtitle": "Toutes les demandes des utilisateurs, les plus urgentes d'abord.",
    "empty": "Aucune demande dans cette file."
-  },
-  "changelog": {
-   "title": "Nouveautés",
-   "subtitle": "Ce qui change dans E-Team Manager.",
-   "latest": "Dernière version",
-   "idea": "Une fonctionnalité vous manque ?"
   }
  },
  "ideas": {
@@ -1832,5 +1820,28 @@
   "answered_help": "Part des convocations auxquelles le joueur a répondu",
   "late": "Retards",
   "absent": "Absences"
+ },
+ "rich": {
+  "toolbar": "Mise en forme",
+  "p": "Texte normal",
+  "h2": "Titre",
+  "h3": "Sous-titre",
+  "bold": "Gras (Ctrl+B)",
+  "italic": "Italique (Ctrl+I)",
+  "underline": "Souligné (Ctrl+U)",
+  "strikeThrough": "Barré",
+  "ul": "Liste à puces  ( - )",
+  "ol": "Liste numérotée  ( 1. )",
+  "check": "Cases à cocher  ( [] )",
+  "blockquote": "Citation  ( > )",
+  "code": "Bloc de code",
+  "link": "Lien",
+  "hr": "Séparateur  ( --- )",
+  "placeholder": "Écrivez ici… « # » pour un titre, « - » pour une liste, « [] » pour des cases à cocher.",
+  "placeholder_doc": "Commencez à écrire… « # » titre, « ## » sous-titre, « - » liste, « [] » cases à cocher, « > » citation.",
+  "link_select": "Sélectionnez d'abord le texte à transformer en lien.",
+  "link_prompt": "Adresse du lien (https://…)",
+  "near_limit": "Encore {n} caractères",
+  "too_long": "Texte trop long ({n} caractères restants)"
  }
 }

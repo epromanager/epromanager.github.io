@@ -5,6 +5,7 @@ import { t, fmt } from '../core/i18n.js';
 import { state, teamById, can, directory, person, uid } from '../core/store.js';
 import { esc, icon, avatar, safeUrl, openModal, closeModal, confirmDialog, busy, formData, toast, toastError, loading, emptyState } from '../core/ui.js';
 import { rosterOf, PLAYER_ROLES } from './roster.js';
+import { richView } from '../core/rich.js';
 
 const KINDS = ['review', 'goal', 'note'];
 const KIND_ICON = { review: 'video', goal: 'flag', note: 'doc' };
@@ -68,7 +69,7 @@ export async function render(el, r) {
           ${canToggle ? `<button class="btn btn--sm${n.status === 'done' ? ' btn--ghost' : ''}" data-status="${esc(n.id)}" data-to="${n.status === 'done' ? 'open' : 'done'}">${icon('check')}${esc(t(n.status === 'done' ? 'coaching.reopen' : 'coaching.mark_done'))}</button>` : ''}
           ${editable ? `<button class="icon-btn" data-edit="${esc(n.id)}" aria-label="${esc(t('common.edit'))}">${icon('edit')}</button>` : ''}
         </div></div>
-      ${n.body ? `<div class="note-card__body">${esc(n.body)}</div>` : ''}
+      ${n.body ? richView(n.body, 'note-card__body') : ''}
       <div class="row faint small" style="gap:12px;flex-wrap:wrap">
         ${p ? `<span class="row" style="gap:6px">${avatar(p, 20)}${esc(p.display_name)}</span>` : ''}
         ${vod ? `<a class="link" href="${esc(vod)}" target="_blank" rel="noopener noreferrer">${icon('video')}VOD</a>` : ''}
@@ -88,7 +89,7 @@ export async function render(el, r) {
         </div>
         <label class="field"><span>${esc(t('tasks.field_title'))}</span><input name="title" required maxlength="120" value="${esc(n?.title || '')}" autofocus></label>
         <label class="field"><span>${esc(t('coaching.vod'))}</span><input type="url" name="vod_url" maxlength="300" placeholder="https://" value="${esc(n?.vod_url || '')}"></label>
-        <label class="field"><span>${esc(t('coaching.body'))}</span><textarea name="body" rows="8" maxlength="8000" placeholder="${esc(t('coaching.body_ph'))}">${esc(n?.body || '')}</textarea></label>
+        <label class="field"><span>${esc(t('coaching.body'))}</span><textarea name="body" data-rich rows="8" maxlength="30000" placeholder="${esc(t('coaching.body_ph'))}">${esc(n?.body || '')}</textarea></label>
       </form>`,
       footer: `${n ? `<button class="btn btn--danger" data-del aria-label="${esc(t('common.delete'))}">${icon('trash')}</button><span class="spacer"></span>` : ''}
         <button class="btn btn--ghost" data-close>${esc(t('common.cancel'))}</button><button class="btn btn--primary" data-ok>${esc(t('common.save'))}</button>`,

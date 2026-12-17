@@ -6,6 +6,7 @@ import { esc, icon, openModal, closeModal, busy, toast, toastError, toLocalInput
 import { characters, charTile, accountOf, isBattleRoyale, matchSides, sideLabel } from '../core/game.js';
 import { parseMatch, ImportError, IMPORT_HELP, IMPORT_LINKS } from '../core/importers.js';
 import { rosterOf } from './roster.js';
+import { richView } from '../core/rich.js';
 
 const KINDS = ['scrim', 'official', 'tournament', 'training'];
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9#]/g, '');
@@ -192,7 +193,7 @@ export async function matchDetail(team, mt, { onEdit } = {}) {
       </div>
       ${rows.length ? `<h3 class="section-title">${esc(state.ctx.org.name)} · ${esc(team.name)}</h3>${table(side('us'))}
         <h3 class="section-title">${esc(mt.opponent)}</h3>${table(side('them'))}` : `<p class="faint">${esc(t('import.no_board'))}</p>`}
-      ${mt.notes ? `<p class="small" style="white-space:pre-wrap">${esc(mt.notes)}</p>` : ''}`,
+      ${mt.notes ? richView(mt.notes, 'small') : ''}`,
     footer: `${onEdit ? `<button class="btn" data-edit>${icon('edit')}${esc(t('common.edit'))}</button>` : ''}<span class="spacer"></span><button class="btn btn--ghost" data-close>${esc(t('common.close'))}</button>`,
   });
   m.querySelector('[data-edit]')?.addEventListener('click', () => { closeModal(); onEdit(); });

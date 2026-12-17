@@ -117,7 +117,7 @@ export async function render(el, r, opts = {}) {
       title: task ? task.title : t('tasks.new'), wide: true,
       body: `<form class="form" id="tkForm" novalidate>
         <label class="field"><span>${esc(t('tasks.field_title'))}</span><input name="title" required maxlength="120" value="${esc(task?.title || '')}"${dis} autofocus></label>
-        <label class="field"><span>${esc(t('tasks.description'))}</span><textarea name="description" maxlength="4000" rows="4"${dis}>${esc(task?.description || '')}</textarea></label>
+        <label class="field"><span>${esc(t('tasks.description'))}</span><textarea name="description" data-rich="compact" maxlength="12000" rows="4"${dis}>${esc(task?.description || '')}</textarea></label>
         <div class="form__row--3 form__row">
           <label class="field"><span>${esc(t('tasks.status_label'))}</span><select name="status"${editable || statusOnly ? '' : ' disabled'}>${COLS.map(([s]) => `<option value="${s}"${(task?.status || 'todo') === s ? ' selected' : ''}>${esc(t(`tasks.status.${s}`))}</option>`).join('')}</select></label>
           <label class="field"><span>${esc(t('tasks.priority'))}</span><select name="priority"${dis}>${PRIOS.map(p => `<option value="${p}"${(task?.priority || 'normal') === p ? ' selected' : ''}>${esc(t(`tasks.prio.${p}`))}</option>`).join('')}</select></label>
