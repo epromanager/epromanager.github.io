@@ -18,8 +18,8 @@
   "retry": "Réessayer"
  },
  "setup": {
-  "title": "Connectez votre projet Supabase",
-  "text": "Renseignez l'URL du projet et la clé publique « anon » dans js/config.js, puis rechargez."
+  "title": "Service momentanément indisponible",
+  "text": "E-Team Manager n'arrive pas à joindre son serveur. Réessayez dans quelques minutes."
  },
  "nav": {
   "organizations": "Vos structures",
@@ -155,7 +155,11 @@
   "set_password": {
    "title": "Choisissez votre mot de passe",
    "text": "Votre compte a été créé par une invitation. Choisissez un mot de passe pour vous reconnecter la prochaine fois."
-  }
+  },
+  "not_confirmed": "Confirmez d'abord votre adresse e-mail : cliquez sur le lien reçu.",
+  "rate_limited": "Trop de tentatives. Patientez une minute avant de réessayer.",
+  "weak_password": "Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.",
+  "link_expired": "Ce lien a expiré. Demandez-en un nouveau."
  },
  "invite": {
   "you_are_invited": "Vous êtes invité à rejoindre",
@@ -305,13 +309,15 @@
    "available": "Dispo",
    "partial": "Dispo en partie",
    "unavailable": "Indispo",
-   "unknown": "Non renseigné"
+   "unknown": "Non renseigné",
+   "maybe": "Pas sûr"
   },
   "av_hint": {
    "available": "Vous vous étiez mis disponible sur ce créneau.",
    "partial": "Vous n'êtes disponible que sur une partie du créneau.",
    "unavailable": "Vous vous étiez mis indisponible sur ce créneau.",
-   "unknown": "Vous n'avez pas indiqué de dispo sur ce créneau."
+   "unknown": "Vous n'avez pas indiqué de dispo sur ce créneau.",
+   "maybe": "Vous aviez indiqué « pas sûr » sur ce créneau."
   },
   "you": "Vous",
   "nudge": "Relancer ({n} sans réponse)",
@@ -333,7 +339,7 @@
   },
   "av_title": "Dispos des convoqués sur ce créneau",
   "av_none": "Choisissez une équipe ou des personnes pour voir leurs dispos.",
-  "av_summary": "{ok} dispo · {no} indispo · {unknown} non renseigné",
+  "av_summary": "{ok} dispo · {maybe} pas sûr · {no} indispo · {unknown} non renseigné",
   "not_found": "Cet événement n'existe plus ou n'est plus visible.",
   "confirmed_n": "{yes}/{n} confirmés",
   "pending_n": {
@@ -428,7 +434,9 @@
   "filter_game": "Filtrer par jeu",
   "filter_team": "Filtrer par équipe",
   "all_games": "Tous les jeux",
-  "all_teams": "Toutes les équipes ({n})"
+  "all_teams": "Toutes les équipes ({n})",
+  "maybe": "Pas sûr",
+  "brush_maybe": "Pas sûr"
  },
  "team": {
   "not_found": "Équipe introuvable",
@@ -1364,11 +1372,11 @@
   "synced": "Rang lu automatiquement",
   "refresh": "Actualiser les rangs",
   "refresh_help": "Relit les rangs et les dernières parties classées (toutes les 10 minutes au maximum)",
-  "not_configured": "La lecture automatique des rangs n'est pas encore activée pour ce jeu (clé d'API à ajouter côté serveur).",
+  "not_configured": "La lecture automatique des rangs n'est pas encore disponible pour ce jeu.",
   "sync_help": "LoL, Valorant, CS2 (FACEIT), Overwatch 2 et Apex : le rang et les dernières parties sont lus automatiquement.",
   "status": {
    "not_found": "Compte introuvable : vérifiez l'orthographe et le tag.",
-   "bad_key": "Clé d'API refusée : à renouveler côté serveur.",
+   "bad_key": "Lecture des rangs momentanément indisponible pour ce jeu.",
    "rate_limited": "Limite d'appels atteinte : nouvel essai dans quelques minutes.",
    "private": "Profil privé : rendez-le public dans le jeu pour afficher le rang.",
    "error": "Lecture du rang impossible pour le moment."
@@ -1447,7 +1455,7 @@
   "discord": {
    "connected": "Connecté",
    "linked": "Relié",
-   "not_ready": "L'application Discord n'est pas encore configurée sur cette installation d'E-Team Manager (identifiant DISCORD_CLIENT_ID à renseigner au déploiement).",
+   "not_ready": "[Équipe E-Team Manager] DISCORD_CLIENT_ID n'est pas renseigné au déploiement.",
    "pitch": "Ajoutez le bot E-Team Manager à votre serveur Discord : vos joueurs sont prévenus sans avoir à ouvrir le site.",
    "feat": {
     "events": "Annonce de chaque nouveau match ou entraînement, avec les joueurs convoqués mentionnés",
@@ -1490,15 +1498,24 @@
     "cancelled": "Opération annulée.",
     "expired": "Lien expiré : recommencez.",
     "error": "La connexion à Discord a échoué. Réessayez."
-   }
+   },
+   "soon": "L'intégration Discord arrive très bientôt sur E-Team Manager."
   },
   "ranks": {
    "title": "Lecture automatique des rangs",
    "help": "Le rang et les dernières parties de chaque joueur sont lus à partir de son compte de jeu (Mon profil). Les clés d'API sont stockées côté serveur, jamais dans le navigateur.",
    "on": "Actif",
-   "off": "Inactif — secret {env} à ajouter côté serveur",
-   "unknown": "État inconnu (fonction serveur non déployée)",
+   "off": "secret {env} manquant côté serveur",
+   "unknown": "fonction serveur non déployée",
    "manual": "Rainbow Six Siege et Rocket League n'ont pas d'API publique fiable : le rang est saisi par le joueur, avec un lien vers son profil tracker."
+  },
+  "soon": "Bientôt disponible",
+  "staff": {
+   "title": "Équipe E-Team Manager",
+   "commands_help": "Enregistre les commandes /planning, /dispos et /lier du bot auprès de Discord. À faire une fois, puis après chaque changement de commandes.",
+   "commands": "Enregistrer les commandes du bot",
+   "commands_done": "{n} commandes enregistrées sur Discord",
+   "commands_error": "Discord a refusé l'enregistrement des commandes. Vérifiez le jeton du bot."
   }
  },
  "account_nav": {

@@ -8,7 +8,7 @@ import { verifiedTotp, verifyCode } from '../core/mfa.js';
 
 const sideHtml = () => `
   <div class="auth__side">
-    <span class="brand"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v5H12v3h11v5H12v3h14v5H6z" fill="currentColor"/></svg>E-Team Manager</span>
+    <span class="brand"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="7.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="7.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="19.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="19.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/></svg>E-Team Manager</span>
     <div>
       <h1>${esc(t('auth.side.title'))}</h1>
       <p>${esc(t('auth.side.text'))}</p>
@@ -128,7 +128,11 @@ export async function render(el, r) {
           await afterAuth(invite ? `#/invite/${encodeURIComponent(invite)}` : null);
         }
       } catch (err) {
-        toast(/invalid login/i.test(err.message) ? t('auth.invalid_credentials') : (/already registered/i.test(err.message) ? t('auth.already_registered') : err.message), 'error');
+        const m = String(err?.message || '');
+        const key = /invalid login/i.test(m) ? 'invalid_credentials' : /already registered|already exists/i.test(m) ? 'already_registered'
+          : /not confirmed/i.test(m) ? 'not_confirmed' : /rate limit|too many|security purposes/i.test(m) ? 'rate_limited'
+          : /password/i.test(m) && /(short|least|weak|characters)/i.test(m) ? 'weak_password' : /expired|invalid.*(token|link)/i.test(m) ? 'link_expired' : null;
+        if (key) toast(t(`auth.${key}`), 'error'); else toastError(err);
       }
     });
   });

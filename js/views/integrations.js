@@ -47,9 +47,13 @@ export async function render(el, r) {
     <div class="stack">
       <section class="panel integ">
         <div class="panel__head"><h2><span class="integ__logo">${icon('discord')}</span>Discord</h2>
-          ${inst ? `<span class="badge badge--active">${esc(t('integrations.discord.connected'))}</span>` : ''}</div>
+          ${inst ? `<span class="badge badge--active">${esc(t('integrations.discord.connected'))}</span>` : !discordReady() ? `<span class="badge">${esc(t('integrations.soon'))}</span>` : ''}</div>
         <div class="panel__body">
-          ${!discordReady() ? `<p class="faint">${esc(t('integrations.discord.not_ready'))}</p>` : !inst ? `
+          ${!discordReady() ? `
+            <p>${esc(t('integrations.discord.pitch'))}</p>
+            <ul class="integ__list">${['events', 'reminders', 'availability', 'commands'].map(k => `<li>${icon('tick')}${esc(t(`integrations.discord.feat.${k}`))}</li>`).join('')}</ul>
+            <p class="faint small">${esc(t('integrations.discord.soon'))}</p>
+            ${state.staff ? `<p class="faint small">${esc(t('integrations.discord.not_ready'))}</p>` : ''}` : !inst ? `
             <p>${esc(t('integrations.discord.pitch'))}</p>
             <ul class="integ__list">${['events', 'reminders', 'availability', 'commands'].map(k => `<li>${icon('tick')}${esc(t(`integrations.discord.feat.${k}`))}</li>`).join('')}</ul>
             <button class="btn btn--primary" id="dInstall">${icon('discord')}${esc(t('integrations.discord.add'))}</button>` : `
@@ -80,10 +84,15 @@ export async function render(el, r) {
         <div class="panel__body">
           <p class="small">${esc(t('integrations.ranks.help'))}</p>
           <ul class="integ__sources">${SOURCES.map(([k, name, env]) => `<li><span class="integ__dot integ__dot--${sync?.[k] ? 'on' : 'off'}"></span><strong>${esc(name)}</strong>
-            <span class="faint small">${sync === null ? esc(t('integrations.ranks.unknown')) : sync[k] ? esc(t('integrations.ranks.on')) : esc(t('integrations.ranks.off', { env }))}</span></li>`).join('')}</ul>
+            <span class="faint small">${sync?.[k] ? esc(t('integrations.ranks.on')) : esc(t('integrations.soon'))}${state.staff && !sync?.[k] ? ` · ${esc(sync === null ? t('integrations.ranks.unknown') : t('integrations.ranks.off', { env }))}` : ''}</span></li>`).join('')}</ul>
           <p class="faint small">${esc(t('integrations.ranks.manual'))}</p>
         </div>
       </section>
+      ${state.staff && discordReady() ? `<section class="panel integ">
+        <div class="panel__head"><h2>${esc(t('integrations.staff.title'))}</h2></div>
+        <div class="panel__body"><p class="small">${esc(t('integrations.staff.commands_help'))}</p>
+          <div class="row"><button type="button" class="btn" id="dRegister">${icon('discord')}${esc(t('integrations.staff.commands'))}</button></div></div>
+      </section>` : ''}
     </div></div>`;
 
   el.querySelector('#dInstall')?.addEventListener('click', e => busy(e.currentTarget, () => discordAuthorize('install', org.id).catch(toastError)));
@@ -105,6 +114,11 @@ export async function render(el, r) {
       catch (err) { toastError(err); }
     });
   });
+  el.querySelector('#dRegister')?.addEventListener('click', e => busy(e.currentTarget, async () => {
+    const res = await sb.functions.invoke('discord-api', { body: { action: 'register_commands' } }).catch(err => ({ error: err }));
+    if (res.error || !res.data?.ok) return toast(t('integrations.staff.commands_error'), 'error');
+    toast(t('integrations.staff.commands_done', { n: res.data.count }));
+  }));
   el.querySelector('#dTest')?.addEventListener('click', e => busy(e.currentTarget, async () => {
     const res = await sb.functions.invoke('discord-api', { body: { action: 'test', org_id: org.id } }).catch(err => ({ error: err }));
     if (res.error || res.data?.error) toast(t('integrations.discord.test_failed'), 'error'); else toast(t('integrations.discord.test_sent'));

@@ -127,7 +127,7 @@ async function route() {
   const r = parseRoute();
   state.route = r;
 
-  if (!isConfigured()) { root.innerHTML = setupNeeded(); return; }
+  if (!isConfigured()) { root.innerHTML = setupNeeded(); root.querySelector('#setupRetry')?.addEventListener('click', () => location.reload()); return; }
   if (!state.session && !PUBLIC.has(r.name)) {
     sessionStorage.setItem('etm_after_login', location.hash);
     return go('#/login');
@@ -248,7 +248,7 @@ function shell(ctx, r) {
     </div>`;
 }
 
-const brand = () => `<a class="brand" href="#/"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v5H12v3h11v5H12v3h14v5H6z" fill="currentColor"/></svg><span>E-Team Manager</span></a>`;
+const brand = () => `<a class="brand" href="#/"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="7.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="7.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="19.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="19.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/></svg><span>E-Team Manager</span></a>`;
 
 function sidebar(ctx, r) {
   const teams = teamsForSwitch();
@@ -475,9 +475,9 @@ function setupNeeded() {
   return `<main class="solo"><div class="card card--narrow">
     <h1 class="h2">${esc(t('setup.title'))}</h1>
     <p class="muted">${esc(t('setup.text'))}</p>
-    <pre class="code">js/config.js
+    ${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `<pre class="code">js/config.js
 supabaseUrl: 'https://xxxx.supabase.co'
-supabaseAnonKey: 'eyJ...'</pre></div></main>`;
+supabaseAnonKey: 'sb_publishable_...'</pre>` : `<button class="btn btn--primary" id="setupRetry">${esc(t('common.retry'))}</button>`}</div></main>`;
 }
 
 // ── Démarrage ─────────────────────────────────────────────────────

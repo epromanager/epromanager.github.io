@@ -18,8 +18,8 @@
   "retry": "Retry"
  },
  "setup": {
-  "title": "Connect your Supabase project",
-  "text": "Add your project URL and public anon key to js/config.js, then reload."
+  "title": "Service temporarily unavailable",
+  "text": "E-Team Manager can't reach its server. Please try again in a few minutes."
  },
  "nav": {
   "organizations": "Your organizations",
@@ -155,7 +155,11 @@
   "set_password": {
    "title": "Choose your password",
    "text": "Your account was created from an invitation. Choose a password to log in next time."
-  }
+  },
+  "not_confirmed": "Confirm your email address first: click the link we sent you.",
+  "rate_limited": "Too many attempts. Wait a minute before trying again.",
+  "weak_password": "Password too weak: at least 8 characters, with letters and numbers.",
+  "link_expired": "This link has expired. Request a new one."
  },
  "invite": {
   "you_are_invited": "You're invited to join",
@@ -305,13 +309,15 @@
    "available": "Available",
    "partial": "Partly available",
    "unavailable": "Unavailable",
-   "unknown": "Not filled in"
+   "unknown": "Not filled in",
+   "maybe": "Not sure"
   },
   "av_hint": {
    "available": "You marked yourself available for this slot.",
    "partial": "You're only available for part of this slot.",
    "unavailable": "You marked yourself unavailable for this slot.",
-   "unknown": "You haven't filled in your availability for this slot."
+   "unknown": "You haven't filled in your availability for this slot.",
+   "maybe": "You marked yourself “not sure” for this slot."
   },
   "you": "You",
   "nudge": "Remind ({n} not answered)",
@@ -333,7 +339,7 @@
   },
   "av_title": "Availability of invitees for this slot",
   "av_none": "Pick a team or people to see their availability.",
-  "av_summary": "{ok} available · {no} unavailable · {unknown} not filled in",
+  "av_summary": "{ok} available · {maybe} not sure · {no} unavailable · {unknown} not set",
   "not_found": "This event no longer exists or isn't visible anymore.",
   "confirmed_n": "{yes}/{n} confirmed",
   "pending_n": {
@@ -428,7 +434,9 @@
   "filter_game": "Filter by game",
   "filter_team": "Filter by team",
   "all_games": "All games",
-  "all_teams": "All teams ({n})"
+  "all_teams": "All teams ({n})",
+  "maybe": "Not sure",
+  "brush_maybe": "Not sure"
  },
  "team": {
   "not_found": "Team not found",
@@ -1364,11 +1372,11 @@
   "synced": "Rank read automatically",
   "refresh": "Refresh ranks",
   "refresh_help": "Re-reads ranks and latest ranked games (at most every 10 minutes)",
-  "not_configured": "Automatic rank reading isn't enabled for this game yet (API key to add on the server).",
+  "not_configured": "Automatic rank reading isn't available for this game yet.",
   "sync_help": "LoL, Valorant, CS2 (FACEIT), Overwatch 2 and Apex: rank and latest games are read automatically.",
   "status": {
    "not_found": "Account not found: check the spelling and tag.",
-   "bad_key": "API key rejected: renew it on the server.",
+   "bad_key": "Rank reading is temporarily unavailable for this game.",
    "rate_limited": "Rate limit reached: retrying in a few minutes.",
    "private": "Private profile: make it public in-game to show the rank.",
    "error": "Can't read the rank right now."
@@ -1447,7 +1455,7 @@
   "discord": {
    "connected": "Connected",
    "linked": "Linked",
-   "not_ready": "The Discord application isn't configured on this E-Team Manager instance yet (DISCORD_CLIENT_ID to set at deploy time).",
+   "not_ready": "[E-Team Manager staff] DISCORD_CLIENT_ID is not set at deploy time.",
    "pitch": "Add the E-Team Manager bot to your Discord server: players get notified without opening the site.",
    "feat": {
     "events": "Announcement of every new match or practice, mentioning the players called up",
@@ -1490,15 +1498,24 @@
     "cancelled": "Cancelled.",
     "expired": "Link expired: try again.",
     "error": "Connecting to Discord failed. Try again."
-   }
+   },
+   "soon": "The Discord integration is coming to E-Team Manager very soon."
   },
   "ranks": {
    "title": "Automatic rank reading",
    "help": "Each player's rank and latest games are read from their game account (My profile). API keys are stored on the server, never in the browser.",
    "on": "Active",
-   "off": "Inactive — add the {env} secret on the server",
-   "unknown": "Unknown (server function not deployed)",
+   "off": "{env} secret missing on the server",
+   "unknown": "server function not deployed",
    "manual": "Rainbow Six Siege and Rocket League have no reliable public API: players enter their rank, with a link to their tracker profile."
+  },
+  "soon": "Coming soon",
+  "staff": {
+   "title": "E-Team Manager staff",
+   "commands_help": "Registers the bot's /planning, /dispos and /lier commands with Discord. Do it once, then after each command change.",
+   "commands": "Register bot commands",
+   "commands_done": "{n} commands registered on Discord",
+   "commands_error": "Discord refused the command registration. Check the bot token."
   }
  },
  "account_nav": {

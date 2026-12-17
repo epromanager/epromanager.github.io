@@ -31,8 +31,9 @@ i18n/                    Traductions + languages.json
 supabase/migrations/     Schéma, sécurité, données de base (à exécuter dans l'ordre)
 supabase/functions/      Edge Functions (invitations, rangs, Discord)
 supabase/setup/          Planification des rappels Discord (pg_cron)
+supabase/dist/           Edge Functions en un seul fichier (déploiement depuis le tableau de bord)
 dev/server.mjs           Serveur local de test (base embarquée)
-supabase/tests/          Tests de sécurité SQL (188 assertions)
+supabase/tests/          Tests de sécurité SQL (190 assertions)
 tools/games.py           Catalogue des jeux (personnages, maps, rangs…) → régénère le seed
 robots.txt, sitemap.xml, llms.txt, pricing.md   Référencement et assistants IA
 ```
@@ -63,6 +64,10 @@ La base est embarquée (PGlite, dans `.local-data/`) avec exactement les mêmes 
 8. Équipe support (qui répond aux tickets et gère les idées) : après avoir créé votre compte dans l'application, exécuter dans le SQL Editor
    `insert into platform_staff (user_id) select id from auth.users where email = 'vous@exemple.com';`
    Ces comptes voient « File du support » dans Aide & support. Personne ne peut s'y ajouter depuis l'application.
+
+### Sans terminal : déployer depuis le tableau de bord
+
+`supabase/dist/<fonction>.ts` contient chaque Edge Function en un seul fichier (dossier `_shared` inclus, généré par esbuild). Dans Supabase → Edge Functions → Deploy a new function → Via Editor : nommer la fonction comme le fichier, coller son contenu, déployer, puis désactiver « Verify JWT » dans ses réglages. Les secrets se règlent dans Edge Functions → Secrets.
 
 ### 2. Edge Function d'invitation par e-mail
 
@@ -99,10 +104,10 @@ Overwatch 2 (OverFast) n'a pas besoin de clé. Sans clé, le jeu concerné garde
    supabase functions deploy discord-interactions --no-verify-jwt
    supabase functions deploy discord-notify --no-verify-jwt
    supabase functions deploy discord-api --no-verify-jwt
-   supabase secrets set DISCORD_CLIENT_ID=… DISCORD_CLIENT_SECRET=… DISCORD_BOT_TOKEN=… DISCORD_PUBLIC_KEY=… CRON_SECRET=<longue valeur aléatoire>
-   DISCORD_CLIENT_ID=… DISCORD_BOT_TOKEN=… npm run discord:commands   # enregistre /planning /dispos /lier
+   supabase secrets set DISCORD_CLIENT_ID=… DISCORD_CLIENT_SECRET=… DISCORD_BOT_TOKEN=… DISCORD_PUBLIC_KEY=…
    ```
-5. Database → Extensions : activer `pg_cron` et `pg_net`, puis exécuter `supabase/setup/discord-cron.sql` (envoi toutes les 5 minutes).
+   Commandes slash : un membre de l'équipe E-Team Manager (`platform_staff`) clique « Enregistrer les commandes du bot » dans Admin → Intégrations (ou `npm run discord:commands` avec le jeton).
+5. Exécuter `supabase/setup/discord-cron.sql` dans le SQL Editor (remplacer `<PROJET>`) : active `pg_cron` et `pg_net`, génère le secret du cron dans le coffre (Vault) et planifie l'envoi toutes les 5 minutes. Aucun secret à copier.
 6. Variable GitHub `DISCORD_CLIENT_ID` (voir plus bas) : active le bouton « Ajouter à Discord » (Admin → Intégrations) et « Relier mon compte Discord » (Mon compte → Connexions).
 7. Les boutons Présent / En retard / Absent des messages du bot passent par `discord-interactions` : rien d'autre à configurer, il faut seulement que le joueur ait relié son compte.
 

@@ -114,7 +114,7 @@ async function renderEditor(root, { team, canEditOthers, me }) {
       </div>
       <div class="cal-toolbar">
         <div class="pf-brush" role="radiogroup" aria-label="${esc(t('availability.brush'))}">
-          ${['available', 'unavailable', 'clear'].map(b => `<button type="button" data-b="${b}" role="radio" aria-checked="${b === brush}" class="${b === brush ? 'active' : ''}"><i class="pf-dot pf-dot--${b}"></i>${esc(t(`availability.brush_${b}`))}</button>`).join('')}
+          ${['available', 'maybe', 'unavailable', 'clear'].map(b => `<button type="button" data-b="${b}" role="radio" aria-checked="${b === brush}" class="${b === brush ? 'active' : ''}"><i class="pf-dot pf-dot--${b}"></i>${esc(t(`availability.brush_${b}`))}</button>`).join('')}
         </div>
         <span class="faint small hide-sm">${esc(t('availability.paint_hint'))}</span>
         <span class="spacer"></span>
@@ -125,6 +125,7 @@ async function renderEditor(root, { team, canEditOthers, me }) {
       <div class="pf-av-wrap"><div class="pf-av-grid" id="avGrid" style="--hours:${HOURS.length}"></div></div>
       <div class="pf-av-legend">
         <span><i class="pf-dot pf-dot--available"></i>${esc(t('availability.available'))}</span>
+        <span><i class="pf-dot pf-dot--maybe"></i>${esc(t('availability.maybe'))}</span>
         <span><i class="pf-dot pf-dot--unavailable"></i>${esc(t('availability.unavailable'))}</span>
         <span><i class="pf-dot pf-dot--none"></i>${esc(t('availability.unset'))}</span>
         <span><i class="pf-dot pf-dot--dirty"></i>${esc(t('availability.dirty'))}</span>
@@ -331,6 +332,7 @@ async function renderTeamView(root, { teams, allowPlayerFilter, multi = false })
       <div id="tvFilter"></div>
       <div class="pf-av-legend pf-av-legend--top">
         <span><i class="pf-dot pf-dot--available"></i>${esc(t('availability.players_available'))}</span>
+        <span><i class="pf-dot pf-dot--maybe"></i>${esc(t('availability.maybe'))}</span>
         <span><i class="pf-dot pf-dot--unavailable"></i>${esc(t('availability.unavailable'))}</span>
         <span><i class="pf-dot pf-dot--none"></i>${esc(t('availability.unset'))}</span>
         <span class="faint small">${esc(t(canPlan ? 'availability.hover_plan' : 'availability.hover'))}</span>
@@ -387,14 +389,14 @@ async function renderTeamView(root, { teams, allowPlayerFilter, multi = false })
       html += `<div class="pf-av-hour"><span>${hourLabel(h)}</span></div>`;
       for (const d of days) {
         const k = keyOf(d, h);
-        let a = 0, u = 0;
-        roster.forEach(m => { const s = map.get(`${m.user_id}|${k}`); if (s === 'available') a++; else if (s === 'unavailable') u++; });
-        const n = total - a - u;
-        const level = a ? (a === total ? 'full' : 'some') : u ? 'none' : 'empty';
+        let a = 0, y = 0, u = 0;
+        roster.forEach(m => { const s = map.get(`${m.user_id}|${k}`); if (s === 'available') a++; else if (s === 'maybe') y++; else if (s === 'unavailable') u++; });
+        const n = total - a - y - u;
+        const level = a ? (a === total ? 'full' : 'some') : y ? 'maybe' : u ? 'none' : 'empty';
         html += `<div class="pf-av-cell pf-av-cell--agg pf-av-cell--${level}" data-team="${esc(team.id)}" data-k="${k}" style="--r:${(a / total).toFixed(2)}"${canPlan ? ' tabindex="0" role="button"' : ''}
-          aria-label="${esc(`${fmt.dateLong(d)} ${hourLabel(h)} : ${a} / ${total}`)}">
-          <span class="n">${a} / ${total}</span>
-          <span class="bar"><b class="g" style="width:${(a / total) * 100}%"></b><b class="r" style="width:${(u / total) * 100}%"></b><b class="x" style="width:${(n / total) * 100}%"></b></span>
+          aria-label="${esc(`${fmt.dateLong(d)} ${hourLabel(h)} : ${a} / ${total}${y ? ` · ${t('availability.maybe')} ${y}` : ''}`)}">
+          <span class="n">${a} / ${total}${y ? `<em title="${esc(t('availability.maybe'))}">+${y}</em>` : ''}</span>
+          <span class="bar"><b class="g" style="width:${(a / total) * 100}%"></b><b class="y" style="width:${(y / total) * 100}%"></b><b class="r" style="width:${(u / total) * 100}%"></b><b class="x" style="width:${(n / total) * 100}%"></b></span>
         </div>`;
       }
     }
@@ -408,13 +410,14 @@ async function renderTeamView(root, { teams, allowPlayerFilter, multi = false })
     if (!cell) return;
     const team = teams.find(x => x.id === cell.dataset.team);
     const roster = rosterOf(team).filter(m => !excluded.has(m.user_id));
-    const groups = { available: [], unavailable: [], none: [] };
+    const groups = { available: [], maybe: [], unavailable: [], none: [] };
     roster.forEach(m => groups[map.get(`${m.user_id}|${cell.dataset.k}`) || 'none'].push(nameOf(m)));
     const list = arr => `<ul>${arr.length ? arr.map(x => `<li>${esc(x)}</li>`).join('') : `<li>${esc(t('availability.none'))}</li>`}</ul>`;
     const s = new Date(cell.dataset.k);
     const tp = tip();
     tp.innerHTML = `<h5>${esc(fmt.weekday(s))} ${s.getDate()}/${s.getMonth() + 1} — ${hourLabel(s.getHours())}</h5>
       <p class="g">${esc(t('availability.available'))} (${groups.available.length})</p>${list(groups.available)}
+      ${groups.maybe.length ? `<p class="y">${esc(t('availability.maybe'))} (${groups.maybe.length})</p>${list(groups.maybe)}` : ''}
       <p class="r">${esc(t('availability.unavailable'))} (${groups.unavailable.length})</p>${list(groups.unavailable)}
       <p class="n">${esc(t('availability.unset'))} (${groups.none.length})</p>${list(groups.none)}`;
     const rc = cell.getBoundingClientRect();

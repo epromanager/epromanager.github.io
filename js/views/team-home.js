@@ -42,10 +42,10 @@ export async function render(el, r) {
   el.innerHTML = `
     <div class="page" style="--g:${safeColor(team.color || team.game.color)}">
       <div class="team-head">
-        ${teamMark(team, 56)}
-        <div><h1>${esc(team.name)}</h1>
-          <p>${gameChip(team.game)}${team.my_role ? `<span>${esc(t('team.your_role', { role: t(`team_roles.${team.my_role}`) }))}</span>` : ''}
-            ${team.description ? `<span class="faint">${esc(team.description)}</span>` : ''}</p></div>
+        ${teamMark(team, 64)}
+        <div class="team-head__txt"><span class="team-head__eyebrow" style="--g:${esc(team.game.color)}">${esc(team.game.name)}</span><h1>${esc(team.name)}</h1>
+          <p>${team.my_role ? `<span class="role-badge">${esc(t(`team_roles.${team.my_role}`))}</span>` : ''}
+            ${team.description ? `<span>${esc(team.description)}</span>` : ''}</p></div>
       </div>
 
       ${team.announcement ? `<section class="announce">${icon('megaphone')}<div><p>${esc(team.announcement)}</p>
@@ -74,7 +74,7 @@ export async function render(el, r) {
         <section class="panel"><div class="panel__head"><h2>${esc(t('dashboard.upcoming'))}</h2>
           <a class="btn btn--sm btn--ghost" href="${teamHref(team.id, 'planning')}">${esc(t('dashboard.see_planning'))}</a></div>
           ${upcoming.length ? `<ul class="list list--click agenda">${upcoming.slice(0, 8).map(ev => `
-            <li data-id="${esc(ev.id)}" tabindex="0"><div class="agenda__date"><small>${esc(fmt.weekday(ev.starts_at))}</small><b>${new Date(ev.starts_at).getDate()}</b></div>
+            <li data-id="${esc(ev.id)}" tabindex="0" style="--c:${colorOf(ev)}"><div class="agenda__date"><small>${esc(fmt.weekday(ev.starts_at))}</small><b>${new Date(ev.starts_at).getDate()}</b></div>
               <i class="agenda__bar" style="--c:${colorOf(ev)}"></i>
               <div class="list__main"><div class="list__title">${esc(ev.title)}</div>
                 <div class="list__meta num">${esc(fmt.time(ev.starts_at))} – ${esc(fmt.time(ev.ends_at))}${ev.location ? ` · ${esc(ev.location)}` : ''}</div>

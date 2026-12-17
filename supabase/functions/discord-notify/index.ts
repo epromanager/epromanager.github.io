@@ -3,8 +3,9 @@
 // (nouveaux événements, rappels avant les événements, relances des convoqués sans réponse,
 // rappel hebdomadaire des disponibilités). Les messages d'événement portent des boutons de réponse.
 // Appelée toutes les 5 minutes par pg_cron (voir supabase/setup/discord-cron.sql), avec l'en-tête
-// « x-cron-secret » égal au secret CRON_SECRET. Déployer avec --no-verify-jwt.
-// Secrets : DISCORD_BOT_TOKEN, CRON_SECRET, SITE_URL
+// « x-cron-secret » : secret généré dans le coffre de la base (Vault, nom « discord_cron »), vérifié
+// par la fonction cron_secret_ok. Le secret CRON_SECRET reste accepté. Déployer avec --no-verify-jwt.
+// Secrets : DISCORD_BOT_TOKEN, SITE_URL (CRON_SECRET facultatif)
 // ════════════════════════════════════════════════════════════════
 import { serviceClient, SITE_URL } from '../_shared/http.ts';
 import { ACCENT, bot, mentions, ts } from '../_shared/discord.ts';
@@ -53,8 +54,11 @@ function message(row: any) {
 }
 
 Deno.serve(async (req) => {
-  if (!CRON_SECRET || req.headers.get('x-cron-secret') !== CRON_SECRET) return new Response('forbidden', { status: 403 });
+  const given = req.headers.get('x-cron-secret') || '';
   const admin = serviceClient();
+  const okEnv = !!CRON_SECRET && given === CRON_SECRET;
+  const okVault = !okEnv && given.length >= 32 && (await admin.rpc('cron_secret_ok', { p_secret: given })).data === true;
+  if (!okEnv && !okVault) return new Response('forbidden', { status: 403 });
   const { data: rows, error } = await admin.rpc('discord_due');
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   let sent = 0, failed = 0;

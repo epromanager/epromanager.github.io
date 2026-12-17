@@ -82,15 +82,17 @@ export function bindRsvp(root, onDone) {
 }
 
 // ── Dispos des personnes sur un créneau ──────────────────────────
-/** { user_id → 'available' | 'partial' | 'unavailable' | 'unknown' } */
+/** { user_id → 'available' | 'partial' | 'maybe' | 'unavailable' | 'unknown' } */
 export async function availabilityOn(from, to, users) {
   const out = new Map();
   if (!users.length || new Date(to) <= new Date(from) || new Date(to) - new Date(from) > 3 * 864e5) return out;
   const rows = await rpc('event_availability', { p_org: state.ctx.org.id, p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString(), p_users: users });
   for (const r of rows) {
-    const s = r.unavailable > 0 && r.available === 0 ? 'unavailable'
-      : r.available >= r.total && r.total > 0 ? 'available'
+    const maybe = r.maybe || 0;
+    const s = r.available >= r.total && r.total > 0 ? 'available'
       : r.available > 0 ? 'partial'
+      : maybe > 0 ? 'maybe'
+      : r.unavailable > 0 ? 'unavailable'
       : 'unknown';
     out.set(r.user_id, s);
   }
@@ -265,10 +267,10 @@ export async function openEventForm({ event = null, start = null, teamId = null,
       let av;
       try { av = await availabilityOn(from, to, users); } catch { av = new Map(); }
       if (seq !== avSeq) return;
-      const order = { available: 0, partial: 1, unknown: 2, unavailable: 3 };
+      const order = { available: 0, partial: 1, maybe: 2, unknown: 3, unavailable: 4 };
       const ppl = users.map(u => ({ u, p: person(u), s: av.get(u) || 'unknown' })).sort((a, b) => order[a.s] - order[b.s] || (a.p?.display_name || '').localeCompare(b.p?.display_name || ''));
       const c = k => ppl.filter(x => x.s === k).length;
-      sum.textContent = t('events.av_summary', { ok: c('available') + c('partial'), no: c('unavailable'), unknown: c('unknown') });
+      sum.textContent = t('events.av_summary', { ok: c('available') + c('partial'), maybe: c('maybe'), no: c('unavailable'), unknown: c('unknown') });
       list.innerHTML = ppl.map(x => `<span class="avchip avchip--${x.s}" title="${esc(t(`events.av.${x.s}`))}">${avatar(x.p, 20)}${esc(x.p?.display_name || '—')}<i></i></span>`).join('');
     }, 220);
   };

@@ -193,7 +193,13 @@ SELECT pg_temp.must_fail(format($$SELECT public.set_attendance(%L, '00000000-000
 SELECT pg_temp.must_fail(format($$INSERT INTO public.matches (org_id, team_id, opponent) VALUES (%L, %L, 'x')$$,
   (SELECT v FROM pg_temp.ids WHERE k = 'alpha'), (SELECT v FROM pg_temp.ids WHERE k = 'valo')), 'joueur saisit un match');
 SELECT public.save_availability((SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha'),
-  jsonb_build_array(jsonb_build_object('slot_start', date_trunc('hour', now() + interval '1 day'), 'status', 'available')));
+  jsonb_build_array(jsonb_build_object('slot_start', date_trunc('hour', now() + interval '1 day'), 'status', 'available'),
+                    jsonb_build_object('slot_start', date_trunc('hour', now() + interval '1 day 1 hour'), 'status', 'maybe')));
+SELECT pg_temp.ok((SELECT (r ->> 'maybe')::int = 1 AND (r ->> 'available')::int = 1 FROM jsonb_array_elements(public.event_availability(
+  (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha'), date_trunc('hour', now() + interval '1 day'), date_trunc('hour', now() + interval '1 day 2 hours'),
+  ARRAY['00000000-0000-0000-0000-000000000001'::uuid])) r), 'dispo « pas sûr » comptée à part');
+SELECT pg_temp.must_fail(format($$SELECT public.save_availability(%L, '[{"slot_start":"2030-01-01T10:00:00Z","status":"bof"}]')$$,
+  (SELECT v FROM pg_temp.ids WHERE k = 'alpha')), 'statut de dispo inconnu refusé');
 SELECT pg_temp.ok(((public.team_stats((SELECT v::uuid FROM pg_temp.ids WHERE k = 'valo')) -> 'matches' ->> 'wins')::int) = 1, 'stats d''équipe calculées');
 SELECT pg_temp.reset();
 
@@ -210,7 +216,7 @@ SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(public.org_dire
 SELECT pg_temp.reset();
 
 SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
-SELECT pg_temp.ok((SELECT count(*) FROM public.availability_slots) = 1, 'coach voit les dispos de son joueur');
+SELECT pg_temp.ok((SELECT count(DISTINCT user_id) FROM public.availability_slots) = 1, 'coach voit les dispos de son joueur');
 SELECT pg_temp.reset();
 
 -- ── 7. Tâches & documents : audience staff ────────────────────────
