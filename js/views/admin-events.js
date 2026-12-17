@@ -31,7 +31,7 @@ export async function render(el) {
         <div class="cal-toolbar">
           <div class="seg"><button data-r="past" class="${range === 'past' ? 'active' : ''}">${esc(t('admin_events.past'))}</button>
             <button data-r="next" class="${range === 'next' ? 'active' : ''}">${esc(t('admin_events.next'))}</button></div>
-          <select class="input input--sm" id="tF" style="width:auto"><option value="">${esc(t('planning.all_teams'))}</option>
+          <select class="input input--sm" id="tF" aria-label="${esc(t('planning.all_teams'))}" style="width:auto"><option value="">${esc(t('planning.all_teams'))}</option>
             ${teams.map(x => `<option value="${esc(x.id)}"${team === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
         </div>
         <div class="big-stats">

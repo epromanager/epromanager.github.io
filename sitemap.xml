@@ -1,25 +1,113 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>__SITE_URL__/</loc><lastmod>2026-12-14</lastmod>
+  <url><loc>__SITE_URL__/</loc><lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/"/>
   </url>
-  <url>
-    <loc>__SITE_URL__/fr/</loc><lastmod>2026-12-14</lastmod>
+  <url><loc>__SITE_URL__/fr/</loc><lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/"/>
   </url>
-  <url>
-    <loc>__SITE_URL__/privacy.html</loc><lastmod>2026-12-14</lastmod>
+  <url><loc>__SITE_URL__/privacy.html</loc><lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/confidentialite.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/privacy.html"/>
   </url>
-  <url>
-    <loc>__SITE_URL__/fr/privacy.html</loc><lastmod>2026-12-14</lastmod>
+  <url><loc>__SITE_URL__/fr/confidentialite.html</loc><lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/privacy.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/confidentialite.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/privacy.html"/>
+  </url>
+  <url><loc>__SITE_URL__/legal.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/legal.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/legal.html"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/mentions-legales.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/legal.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/legal.html"/>
+  </url>
+  <url><loc>__SITE_URL__/terms.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/cgu.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/terms.html"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/cgu.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/cgu.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/terms.html"/>
+  </url>
+  <url><loc>__SITE_URL__/games/league-of-legends/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/league-of-legends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/league-of-legends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/league-of-legends/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/league-of-legends/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/league-of-legends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/league-of-legends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/league-of-legends/"/>
+  </url>
+  <url><loc>__SITE_URL__/games/valorant/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/valorant/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/valorant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/valorant/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/valorant/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/valorant/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/valorant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/valorant/"/>
+  </url>
+  <url><loc>__SITE_URL__/games/counter-strike-2/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/counter-strike-2/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/counter-strike-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/counter-strike-2/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/counter-strike-2/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/counter-strike-2/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/counter-strike-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/counter-strike-2/"/>
+  </url>
+  <url><loc>__SITE_URL__/games/overwatch-2/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/overwatch-2/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/overwatch-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/overwatch-2/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/overwatch-2/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/overwatch-2/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/overwatch-2/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/overwatch-2/"/>
+  </url>
+  <url><loc>__SITE_URL__/games/rainbow-six-siege/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/rainbow-six-siege/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/rainbow-six-siege/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/rainbow-six-siege/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/rainbow-six-siege/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/rainbow-six-siege/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/rainbow-six-siege/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/rainbow-six-siege/"/>
+  </url>
+  <url><loc>__SITE_URL__/games/apex-legends/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/apex-legends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/apex-legends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/apex-legends/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/apex-legends/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/apex-legends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/apex-legends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/apex-legends/"/>
+  </url>
+  <url><loc>__SITE_URL__/games/rocket-league/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/rocket-league/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/rocket-league/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/rocket-league/"/>
+  </url>
+  <url><loc>__SITE_URL__/fr/jeux/rocket-league/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE_URL__/games/rocket-league/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="__SITE_URL__/fr/jeux/rocket-league/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="__SITE_URL__/games/rocket-league/"/>
   </url>
 </urlset>

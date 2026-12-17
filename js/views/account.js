@@ -1,4 +1,5 @@
 // Mon compte : profil, comptes de jeu, connexions, notifications, préférences, sécurité, données
+import { legalHref } from '../core/legal.js';
 import { sb, q, rpc } from '../core/api.js';
 import { t, getLanguages, getLocale, setLocale, fmt } from '../core/i18n.js';
 import { state, loadProfile, pref, savePrefs } from '../core/store.js';
@@ -340,7 +341,7 @@ async function privacy(box) {
       </div>`)}
     ${panel(t('account.privacy.what'), `
       <div class="panel__body"><ul class="checklist">${['profile', 'availability', 'answers', 'support'].map(k => `<li>${icon('tick')}${esc(t(`account.privacy.what_${k}`))}</li>`).join('')}</ul>
-        <p class="faint small" style="margin:10px 0 0">${esc(t('account.privacy.policy'))} <a class="link" href="../privacy.html" target="_blank" rel="noopener">${esc(t('account.privacy.policy_link'))}</a></p></div>`)}
+        <p class="faint small" style="margin:10px 0 0">${esc(t('account.privacy.policy'))} <a class="link" href="${legalHref('privacy')}" target="_blank" rel="noopener">${esc(t('account.privacy.policy_link'))}</a> · <a class="link" href="${legalHref('terms')}" target="_blank" rel="noopener">${esc(t('legal.terms_title'))}</a> · <a class="link" href="${legalHref('legal')}" target="_blank" rel="noopener">${esc(t('legal.legal'))}</a></p></div>`)}
     <section class="panel panel--danger"><div class="panel__head"><h2>${esc(t('account.privacy.delete'))}</h2></div>
       <div class="panel__body row row--wrap" style="gap:12px">
         <p class="muted small spacer" style="margin:0">${esc(t('account.privacy.delete_text'))}</p>

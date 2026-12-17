@@ -5,12 +5,18 @@ import { appUrl, esc, formData, busy, toast, toastError } from '../core/ui.js';
 import { CONFIG } from '../config.js';
 import { afterAuth, go } from '../app.js';
 import { verifiedTotp, verifyCode } from '../core/mfa.js';
+import { legalHref, TERMS_VERSION } from '../core/legal.js';
+
+// « J'accepte les {terms} et la {privacy} » avec de vrais liens
+const legalText = key => esc(t(key))
+  .replace('{terms}', `<a class="link" href="${legalHref('terms')}" target="_blank" rel="noopener">${esc(t('legal.terms'))}</a>`)
+  .replace('{privacy}', `<a class="link" href="${legalHref('privacy')}" target="_blank" rel="noopener">${esc(t('legal.privacy'))}</a>`);
 
 const sideHtml = () => `
   <div class="auth__side">
     <span class="brand"><svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="7.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="1.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="7.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="19.6" y="7.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="13.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="19.6" y="19.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".2"/><rect x="7.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="13.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/><rect x="19.6" y="25.6" width="4.8" height="4.8" rx="1.2" fill="currentColor"/></svg>E-Team Manager</span>
     <div>
-      <h1>${esc(t('auth.side.title'))}</h1>
+      <p class="auth__headline">${esc(t('auth.side.title'))}</p>
       <p>${esc(t('auth.side.text'))}</p>
     </div>
     <div class="auth__roster" aria-hidden="true">
@@ -29,11 +35,12 @@ export async function render(el, r) {
   const invite = r.query.get('invite');
   const discord = CONFIG.discordLogin ? `
     <button class="btn btn--block btn--lg" type="button" id="discordBtn">${esc(t('auth.discord'))}</button>
+    <p class="faint small auth__legal">${legalText('legal.discord_accept')}</p>
     <div class="divider">${esc(t('auth.or'))}</div>` : '';
 
   const forms = {
     login: `
-      <h2>${esc(t('auth.login.title'))}</h2>
+      <h1 class="auth__title">${esc(t('auth.login.title'))}</h1>
       ${discord}
       <form class="form" id="authForm" novalidate>
         <label class="field"><span>${esc(t('auth.email'))}</span><input type="email" name="email" required autocomplete="email" autofocus></label>
@@ -43,18 +50,19 @@ export async function render(el, r) {
       </form>
       <p class="auth__alt">${esc(t('auth.login.no_account'))} <a href="#/signup${invite ? `?invite=${encodeURIComponent(invite)}` : ''}">${esc(t('auth.login.signup'))}</a></p>`,
     signup: `
-      <h2>${esc(t('auth.signup.title'))}</h2>
+      <h1 class="auth__title">${esc(t('auth.signup.title'))}</h1>
       ${discord}
       <form class="form" id="authForm" novalidate>
         <label class="field"><span>${esc(t('auth.display_name'))}</span><input name="display_name" required maxlength="40" autocomplete="nickname" autofocus></label>
         <label class="field"><span>${esc(t('auth.email'))}</span><input type="email" name="email" required autocomplete="email"></label>
         ${pwField('password', t('auth.password'), 'new-password')}
         <small class="faint">${esc(t('auth.password_rule'))}</small>
+        <label class="check auth__terms"><input type="checkbox" name="terms" value="1" required><span>${legalText('legal.accept')}</span></label>
         <button class="btn btn--primary btn--lg btn--block" type="submit">${esc(t('auth.signup.submit'))}</button>
       </form>
       <p class="auth__alt">${esc(t('auth.signup.has_account'))} <a href="#/login${invite ? `?invite=${encodeURIComponent(invite)}` : ''}">${esc(t('auth.signup.login'))}</a></p>`,
     forgot: `
-      <h2>${esc(t('auth.forgot.title'))}</h2>
+      <h1 class="auth__title">${esc(t('auth.forgot.title'))}</h1>
       <p class="muted">${esc(t('auth.forgot.text'))}</p>
       <form class="form" id="authForm" novalidate>
         <label class="field"><span>${esc(t('auth.email'))}</span><input type="email" name="email" required autocomplete="email" autofocus></label>
@@ -62,7 +70,7 @@ export async function render(el, r) {
       </form>
       <p class="auth__alt"><a href="#/login">${esc(t('auth.back_login'))}</a></p>`,
     mfa: `
-      <h2>${esc(t('auth.mfa.title'))}</h2>
+      <h1 class="auth__title">${esc(t('auth.mfa.title'))}</h1>
       <p class="muted">${esc(t('auth.mfa.text'))}</p>
       <form class="form" id="authForm" novalidate>
         <label class="field"><span>${esc(t('auth.mfa.code'))}</span>
@@ -71,7 +79,7 @@ export async function render(el, r) {
       </form>
       <p class="auth__alt"><button class="link" type="button" id="mfaCancel">${esc(t('auth.mfa.cancel'))}</button></p>`,
     reset: `
-      <h2>${esc(t('auth.reset.title'))}</h2>
+      <h1 class="auth__title">${esc(t('auth.reset.title'))}</h1>
       <form class="form" id="authForm" novalidate>
         ${pwField('password', t('auth.reset.new_password'), 'new-password')}
         <small class="faint">${esc(t('auth.password_rule'))}</small>
@@ -97,11 +105,11 @@ export async function render(el, r) {
           if (!strong(v.password)) return toast(t('auth.password_rule'), 'error');
           const { data, error } = await sb.auth.signUp({
             email: v.email, password: v.password,
-            options: { data: { display_name: v.display_name, locale: getLocale() }, emailRedirectTo: appUrl(invite ? `?invite=${encodeURIComponent(invite)}` : '') },
+            options: { data: { display_name: v.display_name, locale: getLocale(), terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() }, emailRedirectTo: appUrl(invite ? `?invite=${encodeURIComponent(invite)}` : '') },
           });
           if (error) throw error;
           if (!data.session) {
-            el.querySelector('#authMain').innerHTML = `<h2>${esc(t('auth.check_email.title'))}</h2>
+            el.querySelector('#authMain').innerHTML = `<h1 class="auth__title">${esc(t('auth.check_email.title'))}</h1>
               <p class="muted">${esc(t('auth.check_email.text', { email: v.email }))}</p>
               <a class="btn" href="#/login">${esc(t('auth.back_login'))}</a>`;
             return;

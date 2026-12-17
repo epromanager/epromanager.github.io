@@ -1,6 +1,6 @@
 # Pricing — E-Team Manager
 
-Last updated: 2026-12-14
+Last updated: 2026-12-17
 
 ## Early access (current)
 - Price: 0 EUR

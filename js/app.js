@@ -16,6 +16,7 @@ import { esc, icon, avatar, orgMark, teamMark, toast, toastError, openModal, clo
 import { needsMfa } from './core/mfa.js';
 import { poolsLabel } from './core/game.js';
 import { watchRich } from './core/rich.js';
+import { legalHref } from './core/legal.js';
 
 // ── Pages hors structure ──────────────────────────────────────────
 const SOLO = {
@@ -383,6 +384,10 @@ function topbarRight() {
         <a role="menuitem" href="#/support/help">${icon('help')}<span>${esc(t('topbar.help_center'))}</span></a>
         <a role="menuitem" href="#/support/tickets/new">${icon('message')}<span>${esc(t('topbar.contact'))}</span></a>
         <a role="menuitem" href="#/support/ideas">${icon('bulb')}<span>${esc(t('topbar.idea'))}</span></a>
+        <div class="menu__sep" role="separator"></div>
+        <a role="menuitem" class="menu__small" href="${legalHref('terms')}" target="_blank" rel="noopener"><span>${esc(t('legal.terms_title'))}</span></a>
+        <a role="menuitem" class="menu__small" href="${legalHref('privacy')}" target="_blank" rel="noopener"><span>${esc(t('legal.privacy_title'))}</span></a>
+        <a role="menuitem" class="menu__small" href="${legalHref('legal')}" target="_blank" rel="noopener"><span>${esc(t('legal.legal'))}</span></a>
       </div>
     </div>
     <div class="tb-pop">
@@ -406,15 +411,15 @@ function topbarRight() {
 function crumbs(ctx, r) {
   if (!ctx && ACCOUNT_AREA.has(r.name)) {
     const sub = r.params[0] || (r.name === 'account' ? 'profile' : 'help');
-    return `<nav class="crumbs" aria-label="breadcrumb"><a class="crumbs__root" href="#/${r.name}">${icon(r.name === 'account' ? 'user' : 'help')}<span>${esc(t(`account_nav.${r.name}`))}</span></a>
+    return `<nav class="crumbs" aria-label="breadcrumb"><a class="crumbs__root" href="#/${r.name}" aria-label="${esc(t(`account_nav.${r.name}`))}">${icon(r.name === 'account' ? 'user' : 'help')}<span>${esc(t(`account_nav.${r.name}`))}</span></a>
       <span class="sep" aria-hidden="true">›</span><strong aria-current="page">${esc(t(`account_nav.${sub}`))}</strong></nav>`;
   }
   if (!ctx) return `<nav class="crumbs" aria-label="breadcrumb"><strong>${esc(t(`nav.${r.name}`))}</strong></nav>`;
   if (!r.area) return `<nav class="crumbs">${orgMark(ctx.org, 22)}<strong>${esc(ctx.org.name)}</strong></nav>`;
   const team = r.area === 'team' ? teamById(r.teamId) : null;
   const rootLink = team
-    ? `<a href="${teamHref(team.id)}" class="crumbs__root">${teamMark(team, 22)}<span>${esc(team.name)}</span></a>`
-    : `<a href="${adminHref()}" class="crumbs__root">${icon('shield')}<span>${esc(t('nav.mode_admin'))}</span></a>`;
+    ? `<a href="${teamHref(team.id)}" class="crumbs__root" aria-label="${esc(team.name)}">${teamMark(team, 22)}<span>${esc(team.name)}</span></a>`
+    : `<a href="${adminHref()}" class="crumbs__root" aria-label="${esc(t('nav.mode_admin'))}">${icon('shield')}<span>${esc(t('nav.mode_admin'))}</span></a>`;
   const home = r.name === (team ? 'home' : 'overview');
   return `<nav class="crumbs" aria-label="breadcrumb">${rootLink}${home ? '' : `<span class="sep" aria-hidden="true">›</span><strong aria-current="page">${esc(sectionLabel(r.area, r.name, team))}</strong>`}</nav>`;
 }
@@ -486,6 +491,11 @@ supabaseAnonKey: 'sb_publishable_...'</pre>` : `<button class="btn btn--primary"
 async function start() {
   await initI18n();
   watchRich();
+  // Nom de structure saisi sur la page d'accueil (?org=… ou #/signup?org=…) : pré-remplit l'onboarding
+  const fromLanding = new URLSearchParams(location.search).has('org');
+  const orgDraft = new URLSearchParams(location.search).get('org') || new URLSearchParams(location.hash.split('?')[1] || '').get('org');
+  if (orgDraft) sessionStorage.setItem('etm_org_draft', orgDraft.trim().slice(0, 60));
+  if (fromLanding) history.replaceState(null, '', location.pathname + (location.hash || '#/signup'));
   if (isConfigured()) {
     await loadSession();
     // Nettoie l'URL : jetons d'authentification et ?invite= ne doivent pas rester dans l'historique

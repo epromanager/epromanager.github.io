@@ -39,7 +39,7 @@ async function fetchAvail(userIds, monday) {
 
 let tipEl = null;
 function tip() {
-  if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'pf-tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+  if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'pf-tip'; tipEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(tipEl); }
   return tipEl;
 }
 const hideTip = () => tipEl?.classList.remove('show');
@@ -156,7 +156,7 @@ async function renderEditor(root, { team, canEditOthers, me }) {
         const k = keyOf(d, h);
         const s = statusOf(k);
         const past = slotOf(d, h).getTime() + 3600e3 <= now.getTime();
-        html += `<div class="pf-av-cell pf-av-cell--edit${pending.has(k) ? ' dirty' : ''}${past ? ' past' : ''}" data-k="${k}"${s ? ` data-s="${s}"` : ''} aria-label="${esc(`${fmt.dateLong(d)} ${hourLabel(h)} — ${s ? t(`availability.${s}`) : t('availability.unset')}`)}"></div>`;
+        html += `<div role="img" class="pf-av-cell pf-av-cell--edit${pending.has(k) ? ' dirty' : ''}${past ? ' past' : ''}" data-k="${k}"${s ? ` data-s="${s}"` : ''} aria-label="${esc(`${fmt.dateLong(d)} ${hourLabel(h)} — ${s ? t(`availability.${s}`) : t('availability.unset')}`)}"></div>`;
       }
     }
     html += `<div class="pf-av-hour pf-av-hour--end" aria-hidden="true"><span>${hourLabel((HOURS[HOURS.length - 1] + 1) % 24)}</span></div>`;
@@ -393,7 +393,7 @@ async function renderTeamView(root, { teams, allowPlayerFilter, multi = false })
         roster.forEach(m => { const s = map.get(`${m.user_id}|${k}`); if (s === 'available') a++; else if (s === 'maybe') y++; else if (s === 'unavailable') u++; });
         const n = total - a - y - u;
         const level = a ? (a === total ? 'full' : 'some') : y ? 'maybe' : u ? 'none' : 'empty';
-        html += `<div class="pf-av-cell pf-av-cell--agg pf-av-cell--${level}" data-team="${esc(team.id)}" data-k="${k}" style="--r:${(a / total).toFixed(2)}"${canPlan ? ' tabindex="0" role="button"' : ''}
+        html += `<div role="img" class="pf-av-cell pf-av-cell--agg pf-av-cell--${level}" data-team="${esc(team.id)}" data-k="${k}" style="--r:${(a / total).toFixed(2)}"${canPlan ? ' tabindex="0" role="button"' : ''}
           aria-label="${esc(`${fmt.dateLong(d)} ${hourLabel(h)} : ${a} / ${total}${y ? ` · ${t('availability.maybe')} ${y}` : ''}`)}">
           <span class="n">${a} / ${total}${y ? `<em title="${esc(t('availability.maybe'))}">+${y}</em>` : ''}</span>
           <span class="bar"><b class="g" style="width:${(a / total) * 100}%"></b><b class="y" style="width:${(y / total) * 100}%"></b><b class="r" style="width:${(u / total) * 100}%"></b><b class="x" style="width:${(n / total) * 100}%"></b></span>
@@ -415,7 +415,7 @@ async function renderTeamView(root, { teams, allowPlayerFilter, multi = false })
     const list = arr => `<ul>${arr.length ? arr.map(x => `<li>${esc(x)}</li>`).join('') : `<li>${esc(t('availability.none'))}</li>`}</ul>`;
     const s = new Date(cell.dataset.k);
     const tp = tip();
-    tp.innerHTML = `<h5>${esc(fmt.weekday(s))} ${s.getDate()}/${s.getMonth() + 1} — ${hourLabel(s.getHours())}</h5>
+    tp.innerHTML = `<strong class="pf-tip__h">${esc(fmt.weekday(s))} ${s.getDate()}/${s.getMonth() + 1} — ${hourLabel(s.getHours())}</strong>
       <p class="g">${esc(t('availability.available'))} (${groups.available.length})</p>${list(groups.available)}
       ${groups.maybe.length ? `<p class="y">${esc(t('availability.maybe'))} (${groups.maybe.length})</p>${list(groups.maybe)}` : ''}
       <p class="r">${esc(t('availability.unavailable'))} (${groups.unavailable.length})</p>${list(groups.unavailable)}

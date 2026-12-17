@@ -43,9 +43,9 @@ export async function render(el, r, opts = {}) {
           <button data-nav="1" aria-label="${esc(t('planning.next'))}">${icon('chevronRight')}</button></div>
         <span class="cal-title">${esc(title)}</span>
         <span class="spacer"></span>
-        ${fixedTeam ? '' : `<select class="input" id="teamF" style="width:auto;height:34px"><option value="">${esc(t('planning.all_teams'))}</option>
+        ${fixedTeam ? '' : `<select class="input" id="teamF" aria-label="${esc(t('planning.all_teams'))}" style="width:auto;height:34px"><option value="">${esc(t('planning.all_teams'))}</option>
           ${activeTeams().map(x => `<option value="${esc(x.id)}"${teamFilter === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`}
-        <select class="input" id="catF" style="width:auto;height:34px"><option value="">${esc(t('planning.all_categories'))}</option>
+        <select class="input" id="catF" aria-label="${esc(t('planning.all_categories'))}" style="width:auto;height:34px"><option value="">${esc(t('planning.all_categories'))}</option>
           ${state.categories.map(c => `<option value="${esc(c.id)}"${catFilter === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
         <div class="seg"><button data-view="week" class="${view === 'week' ? 'active' : ''}">${esc(t('planning.week'))}</button>
           <button data-view="month" class="${view === 'month' ? 'active' : ''}">${esc(t('planning.month'))}</button>

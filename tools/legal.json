@@ -1,0 +1,12 @@
+{
+  "_comment": "Identité de l'éditeur affichée dans les mentions légales, les CGU et la politique de confidentialité. Laisser vide un champ inconnu : la ligne n'est pas affichée. Relancer python3 tools/build-landing.py après modification.",
+  "editor": "Optidev",
+  "status_fr": "",
+  "status_en": "",
+  "siren": "",
+  "vat": "",
+  "address": "",
+  "director": "",
+  "min_age": 15,
+  "updated": "2026-12-17"
+}

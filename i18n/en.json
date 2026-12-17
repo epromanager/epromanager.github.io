@@ -1843,5 +1843,21 @@
   "link_prompt": "Link address (https://…)",
   "near_limit": "{n} characters left",
   "too_long": "Text too long ({n} characters left)"
+ },
+ "a11y": {
+  "weekday": "Day",
+  "hour": "Time",
+  "scope": "Show",
+  "breadcrumb_home": "Section home",
+  "actions": "Actions"
+ },
+ "legal": {
+  "terms": "terms of use",
+  "privacy": "privacy policy",
+  "legal": "Legal notice",
+  "accept": "I accept the {terms} and the {privacy}.",
+  "discord_accept": "By continuing with Discord, you accept the {terms} and the {privacy}.",
+  "terms_title": "Terms of use",
+  "privacy_title": "Privacy"
  }
 }

@@ -1,14 +1,22 @@
 # E-Team Manager
 
-> E-Team Manager is a free web platform for managing esports organizations. An organization owner creates the organization, adds one team per game, invites players and staff with role-specific links, and runs schedules, availability, compositions and match statistics for every roster. Interface in English and French.
+> E-Team Manager is a free web-based esports team manager for organizations. An owner creates the organization, adds one team per game, invites players and staff with role-specific links, and runs schedules, call-ups, availability, compositions, match statistics, coaching, tasks and documents for every roster. Interface in English and French. Data hosted in the European Union.
 
 ## What it does
-- An organization (the "overall" team) with one team per game: League of Legends, Valorant, Counter-Strike 2, Overwatch 2, Rainbow Six Siege, Apex Legends, Rocket League. Each game has its own positions, maps, characters, ranks and composition editor.
-- Two spaces: an admin panel for the organization's staff (overview, teams, members, invitations, roles and permissions, global planning, availability, events, compared stats, tasks, documents, settings, activity log), and a private space per team.
-- Team space: home with pinned announcement, planning with call-ups (going / maybe / can't go) and attendance, availability with best-slot finder, compositions (picks, alternatives, bans, notes per tab; LoL blue/red side, R6 attack and defense lineups, CS2 T/CT positions), character pools S/A/B/C per player, match stats by map, side and composition (placement and kills for Apex), coaching (VOD reviews, player goals, staff notes), roster with game IDs and ranks, team management, team tasks and documents.
-- Players only see the teams they belong to and their teammates. Team managers can invite players to their own team.
-- Invitations by link or reserved to an email address, for a role and specific teams; limited in uses and duration; revocable.
-- Security: per-organization and per-team data isolation enforced by database row-level security, optional two-factor authentication (TOTP) that owners can require for staff, hashed invitation tokens, no third-party scripts.
+- One organization with one team per game. Each game has its own positions, maps, characters, ranks and, for most games, a composition editor.
+- Admin panel for the staff: overview, teams, members, invitations, roles and permissions, global planning, availability, events, compared stats, tasks, documents, settings, Discord integration, activity log.
+- Team space: home with pinned announcement, planning with call-ups (going / maybe / can't go) and attendance, availability with best-slot finder, compositions (picks, alternatives, bans, notes; LoL blue/red draft, R6 attack and defense lineups), character pools S/A/B/C, match stats by map and side (placement and kills for Apex), coaching (VOD reviews, player goals, staff notes), roster with game IDs and ranks, team tasks and documents with a rich text editor.
+- Discord bot: announcements of new events, reminders before they start, weekly availability reminders, /planning, /dispos and /lier commands; players can link their Discord account to be mentioned.
+- Security: per-organization data isolation enforced by database row-level security, optional two-factor authentication that owners can require for staff, hashed invitation tokens, no trackers or ads.
+
+## Games
+- [League of Legends team management](__SITE_URL__/games/league-of-legends/): positions Top, Jungle, Mid, ADC, Support; composition editor
+- [Valorant team management](__SITE_URL__/games/valorant/): positions Duelist, Initiator, Controller, Sentinel, Flex; composition editor
+- [Counter-Strike 2 team management](__SITE_URL__/games/counter-strike-2/): positions IGL, AWPer, Entry, Lurker, Support
+- [Overwatch 2 team management](__SITE_URL__/games/overwatch-2/): positions Tank, DPS hitscan, DPS flex, Main support, Flex support; composition editor
+- [Rainbow Six Siege team management](__SITE_URL__/games/rainbow-six-siege/): positions IGL, Entry, Flex, Support, Anchor; composition editor
+- [Apex Legends team management](__SITE_URL__/games/apex-legends/): positions IGL, Fragger, Support; composition editor
+- [Rocket League team management](__SITE_URL__/games/rocket-league/): positions Striker, Playmaker, Defender
 
 ## Pricing
 - Free during early access: every feature, unlimited teams and members, no payment card. Details: [pricing](__SITE_URL__/pricing.md)
@@ -16,5 +24,7 @@
 ## Pages
 - [Home (English)](__SITE_URL__/)
 - [Accueil (français)](__SITE_URL__/fr/)
-- [Privacy](__SITE_URL__/privacy.html)
+- [Terms of use](__SITE_URL__/terms.html)
+- [Privacy policy](__SITE_URL__/privacy.html)
+- [Legal notice](__SITE_URL__/legal.html)
 - [Sign up](__SITE_URL__/app/#/signup)

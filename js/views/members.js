@@ -21,13 +21,13 @@ export async function render(el) {
           <div class="page-head__actions"><a class="btn btn--primary" href="${orgHref('invitations')}">${icon('link')}${esc(t('members.invite'))}</a></div></div>
         <div class="cal-toolbar">
           <input class="input" id="q" type="search" placeholder="${esc(t('members.search'))}" value="${esc(search)}" style="max-width:260px;height:34px">
-          <select class="input" id="roleF" style="width:auto;height:34px"><option value="">${esc(t('members.all_roles'))}</option>
+          <select class="input" id="roleF" aria-label="${esc(t('members.all_roles'))}" style="width:auto;height:34px"><option value="">${esc(t('members.all_roles'))}</option>
             ${roles.map(r => `<option value="${esc(r.id)}"${roleF === r.id ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select>
-          <select class="input" id="teamF" style="width:auto;height:34px"><option value="">${esc(t('planning.all_teams'))}</option>
+          <select class="input" id="teamF" aria-label="${esc(t('planning.all_teams'))}" style="width:auto;height:34px"><option value="">${esc(t('planning.all_teams'))}</option>
             ${activeTeams().map(x => `<option value="${esc(x.id)}"${teamF === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
         </div>
         <section class="panel">${list.length ? `<div class="table-wrap"><table class="table">
-          <thead><tr><th>${esc(t('members.member'))}</th><th>${esc(t('members.role'))}</th><th>${esc(t('members.teams'))}</th><th>${esc(t('members.joined'))}</th><th></th></tr></thead>
+          <thead><tr><th>${esc(t('members.member'))}</th><th>${esc(t('members.role'))}</th><th>${esc(t('members.teams'))}</th><th>${esc(t('members.joined'))}</th><th><span class="sr-only">${esc(t('a11y.actions'))}</span></th></tr></thead>
           <tbody>${list.map(p => `<tr>
             <td><div class="person">${avatar(p, 34)}<div class="person__txt"><strong>${esc(p.display_name)}${p.user_id === uid() ? ` <span class="faint">(${esc(t('members.you'))})</span>` : ''}</strong>
               <small>${esc(p.email || p.title || '')}</small></div></div></td>

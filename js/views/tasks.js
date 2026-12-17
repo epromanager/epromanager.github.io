@@ -47,7 +47,7 @@ export async function render(el, r, opts = {}) {
         <div class="page-head"><div><h1>${esc(t('tasks.title'))}</h1><p>${esc(t(teamId ? 'tasks.subtitle_team' : 'tasks.subtitle_org'))}</p></div>
           <div class="page-head__actions">${canCreate ? `<button class="btn btn--primary" id="newTask">${icon('plus')}${esc(t('tasks.new'))}</button>` : ''}</div></div>
         <div class="cal-toolbar">
-          <select class="input" id="scope" style="width:auto;height:34px">
+          <select class="input" id="scope" aria-label="${esc(t('a11y.scope'))}" style="width:auto;height:34px">
             <option value="all">${esc(t('tasks.scope.all'))}</option><option value="mine">${esc(t('tasks.scope.mine'))}</option></select>
           <input class="input" type="search" id="tq" placeholder="${esc(t('tasks.search'))}" value="${esc(search)}" style="max-width:240px;height:34px">
         </div>

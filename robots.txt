@@ -1,6 +1,6 @@
-# E-Team Manager — tous les robots (moteurs de recherche et assistants IA) sont les bienvenus
+# E-Team Manager — tous les robots (moteurs de recherche et assistants IA) sont les bienvenus.
+# L'application (/app/) porte une balise noindex : elle reste explorable pour que Google la lise.
 User-agent: *
 Allow: /
-Disallow: /app/
 
 Sitemap: __SITE_URL__/sitemap.xml

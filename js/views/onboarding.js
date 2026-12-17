@@ -19,7 +19,7 @@ export async function render(el) {
       <form class="form panel" id="orgForm" novalidate><div class="panel__body form">
         <div class="form__row">
           <label class="field"><span>${esc(t('onboarding.name'))}</span>
-            <input name="name" required minlength="2" maxlength="60" placeholder="${esc(t('onboarding.name_ph'))}" autofocus></label>
+            <input name="name" required minlength="2" maxlength="60" placeholder="${esc(t('onboarding.name_ph'))}" value="${esc(sessionStorage.getItem('etm_org_draft') || '')}" autofocus></label>
           <label class="field"><span>${esc(t('onboarding.tag'))}</span>
             <input name="tag" maxlength="6" pattern="[A-Za-z0-9]{1,6}" placeholder="KNS"><small>${esc(t('onboarding.tag_help'))}</small></label>
         </div>
@@ -43,6 +43,7 @@ export async function render(el) {
     busy(form.querySelector('[type=submit]'), async () => {
       try {
         const orgId = await rpc('create_organization', { p_name: v.name, p_tag: v.tag, p_locale: getLocale(), p_accent: v.accent });
+        sessionStorage.removeItem('etm_org_draft');
         const picked = games.filter(g => (v.games || []).includes(g.id));
         if (picked.length) {
           await q(sb.from('teams').insert(picked.map((g, i) => ({

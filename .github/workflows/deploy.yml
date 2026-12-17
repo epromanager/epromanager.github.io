@@ -6,6 +6,7 @@
 #   SITE_URL            https://<compte>.github.io/<dépôt>  (sans / final) ou votre domaine
 #   CONTACT_EMAIL       adresse de contact affichée sur la page de confidentialité
 #   DISCORD_CLIENT_ID   identifiant public de l'application Discord (facultatif : active l'intégration)
+#   GOOGLE_SITE_VERIFICATION  jeton de la balise Google Search Console (facultatif)
 name: Deploy
 
 on:
@@ -53,15 +54,22 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: |
           mkdir _site
-          cp -r index.html fr app js css i18n assets 404.html privacy.html robots.txt sitemap.xml llms.txt pricing.md site.webmanifest _site/
+          cp -r index.html fr games app js css i18n assets 404.html privacy.html legal.html terms.html robots.txt sitemap.xml llms.txt pricing.md site.webmanifest _site/
           touch _site/.nojekyll
           SITE_URL="${SITE_URL%/}"
           grep -rl '__SITE_URL__' _site | xargs -r sed -i "s#__SITE_URL__#${SITE_URL}#g"
-          sed -i "s#__CONTACT_EMAIL__#${CONTACT_EMAIL}#g" _site/privacy.html _site/fr/privacy.html
+          grep -rl '__CONTACT_EMAIL__' _site | xargs -r sed -i "s#__CONTACT_EMAIL__#${CONTACT_EMAIL}#g"
+          # Vérification Google Search Console (variable GOOGLE_SITE_VERIFICATION) : sans valeur, la balise est retirée
+          if [ -n "$GOOGLE_SITE_VERIFICATION" ]; then
+            grep -rl '__GOOGLE_SITE_VERIFICATION__' _site | xargs -r sed -i "s#__GOOGLE_SITE_VERIFICATION__#${GOOGLE_SITE_VERIFICATION}#g"
+          else
+            grep -rl '__GOOGLE_SITE_VERIFICATION__' _site | xargs -r sed -i '/__GOOGLE_SITE_VERIFICATION__/d'
+          fi
           sed -i "s#__SUPABASE_URL__#${SUPABASE_URL}#; s#__SUPABASE_ANON_KEY__#${SUPABASE_ANON_KEY}#; s#__DISCORD_CLIENT_ID__#${DISCORD_CLIENT_ID}#" _site/js/config.js
-          ! grep -rq '__SITE_URL__\|__SUPABASE_\|__CONTACT_EMAIL__\|__DISCORD_' _site || { echo "::error::placeholder non remplacé"; exit 1; }
+          ! grep -rq '__SITE_URL__\|__SUPABASE_\|__CONTACT_EMAIL__\|__DISCORD_\|__GOOGLE_' _site || { echo "::error::placeholder non remplacé"; exit 1; }
 
       - uses: actions/upload-pages-artifact@v3
         with:

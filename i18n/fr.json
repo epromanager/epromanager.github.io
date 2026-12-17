@@ -1843,5 +1843,21 @@
   "link_prompt": "Adresse du lien (https://…)",
   "near_limit": "Encore {n} caractères",
   "too_long": "Texte trop long ({n} caractères restants)"
+ },
+ "a11y": {
+  "weekday": "Jour",
+  "hour": "Heure",
+  "scope": "Afficher",
+  "breadcrumb_home": "Accueil de la section",
+  "actions": "Actions"
+ },
+ "legal": {
+  "terms": "conditions d'utilisation",
+  "privacy": "politique de confidentialité",
+  "legal": "Mentions légales",
+  "accept": "J'accepte les {terms} et la {privacy}.",
+  "discord_accept": "En continuant avec Discord, vous acceptez les {terms} et la {privacy}.",
+  "terms_title": "Conditions d'utilisation",
+  "privacy_title": "Confidentialité"
  }
 }
