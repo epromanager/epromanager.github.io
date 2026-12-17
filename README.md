@@ -23,7 +23,10 @@ Plateforme web de gestion de structures esport, sur le modèle de la plateforme 
 ## Arborescence
 
 ```
-index.html, fr/          Pages publiques (générées par tools/build-landing.py)
+index.html, fr/, games/   Pages publiques : accueil, pages par jeu, mentions légales, CGU, confidentialité,
+                          sitemap.xml et llms.txt, toutes générées par tools/build-landing.py
+tools/legal.json          Identité de l'éditeur (mentions légales, CGU, confidentialité)
+google*.html              Fichier de validation Google Search Console : ne pas supprimer
 app/index.html           Application (route /app/)
 js/                      Code de l'application (core/, views/, data/ = FAQ et version, vendor/supabase.js)
 css/app.css, site.css    Styles application / pages publiques
@@ -155,7 +158,7 @@ dev/test-db.sh        # recrée la base locale et lance supabase/tests/security.
 1. Copier `i18n/en.json` vers `i18n/<code>.json` et traduire.
 2. Ajouter `{ "code": "<code>", "name": "<Nom>" }` dans `i18n/languages.json`.
 
-Pour les pages publiques : ajouter un bloc dans `COPY` et `LANGS` de `tools/build-landing.py`, relancer `python3 tools/build-landing.py`, et ajouter les URL dans `sitemap.xml`.
+Pour les pages publiques : modifier `COPY` / `GAMECOPY` dans `tools/build-landing.py` (ou `tools/legal.json` pour l'éditeur), puis relancer `python3 tools/build-landing.py` : le sitemap et llms.txt sont régénérés avec les pages.
 
 ## Avant d'ouvrir au public
 
