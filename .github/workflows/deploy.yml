@@ -1,0 +1,78 @@
+# Publie le site sur GitHub Pages à chaque push sur main.
+# Secrets du dépôt (Settings → Secrets and variables → Actions) :
+#   SUPABASE_URL        https://xxxx.supabase.co
+#   SUPABASE_ANON_KEY   clé publique : publishable (sb_publishable_…) ou ancienne "anon" (jamais une clé secrète / service_role)
+# Variable du dépôt :
+#   SITE_URL            https://<compte>.github.io/<dépôt>  (sans / final) ou votre domaine
+#   CONTACT_EMAIL       adresse de contact affichée sur la page de confidentialité
+#   DISCORD_CLIENT_ID   identifiant public de l'application Discord (facultatif : active l'intégration)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
+        run: |
+          for v in SUPABASE_URL SUPABASE_ANON_KEY SITE_URL CONTACT_EMAIL; do
+            [ -n "${!v}" ] || { echo "::error::$v manquant"; exit 1; }
+          done
+          case "$SUPABASE_URL" in https://*.supabase.co) ;; *) echo "::error::SUPABASE_URL invalide"; exit 1;; esac
+          # Refuse une clé service_role par erreur (le rôle est lisible dans le JWT)
+          role=$(echo "$SUPABASE_ANON_KEY" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | grep -o '"role":"[a-z_]*"' || true)
+          case "$role" in *service_role*) echo "::error::SUPABASE_ANON_KEY est une clé service_role"; exit 1;; esac
+          # Nouvelles clés Supabase : seule la clé publishable (sb_publishable_…) a sa place ici
+          case "$SUPABASE_ANON_KEY" in sb_secret_*) echo "::error::SUPABASE_ANON_KEY est une clé secrète (sb_secret_…)"; exit 1;; esac
+
+      - name: Construire le site
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
+        run: |
+          mkdir _site
+          cp -r index.html fr app js css i18n assets 404.html privacy.html robots.txt sitemap.xml llms.txt pricing.md site.webmanifest _site/
+          touch _site/.nojekyll
+          SITE_URL="${SITE_URL%/}"
+          grep -rl '__SITE_URL__' _site | xargs -r sed -i "s#__SITE_URL__#${SITE_URL}#g"
+          sed -i "s#__CONTACT_EMAIL__#${CONTACT_EMAIL}#g" _site/privacy.html _site/fr/privacy.html
+          sed -i "s#__SUPABASE_URL__#${SUPABASE_URL}#; s#__SUPABASE_ANON_KEY__#${SUPABASE_ANON_KEY}#; s#__DISCORD_CLIENT_ID__#${DISCORD_CLIENT_ID}#" _site/js/config.js
+          ! grep -rq '__SITE_URL__\|__SUPABASE_\|__CONTACT_EMAIL__\|__DISCORD_' _site || { echo "::error::placeholder non remplacé"; exit 1; }
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

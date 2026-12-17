@@ -1,0 +1,13 @@
+# En-têtes de sécurité pour un hébergement qui les lit (Cloudflare Pages, Netlify).
+# GitHub Pages les ignore : la page de l'application porte déjà sa CSP en <meta>.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+
+/app/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Robots-Tag: noindex

@@ -1,0 +1,6 @@
+# E-Team Manager — tous les robots (moteurs de recherche et assistants IA) sont les bienvenus
+User-agent: *
+Allow: /
+Disallow: /app/
+
+Sitemap: __SITE_URL__/sitemap.xml

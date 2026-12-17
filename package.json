@@ -1,0 +1,14 @@
+{
+  "name": "e-team-manager",
+  "private": true,
+  "type": "module",
+  "description": "E-Team Manager — gestion d'équipes esport (site statique + Supabase)",
+  "scripts": {
+    "start": "node dev/server.mjs",
+    "discord:commands": "node tools/discord-register.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  },
+  "engines": { "node": ">=20" }
+}
