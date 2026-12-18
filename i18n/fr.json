@@ -1468,7 +1468,6 @@
     "other": "{n} membres ont relié leur compte"
    },
    "linked_help": "Chaque membre relie son compte depuis Mon profil pour être mentionné. Les autres apparaissent par leur pseudo.",
-   "channels_unavailable": "Liste des salons indisponible : collez l'identifiant du salon (clic droit sur le salon > Copier l'identifiant, mode développeur activé).",
    "channel": "Salon des annonces",
    "channel_id": "Identifiant du salon",
    "channel_required": "Choisissez le salon des annonces.",
@@ -1486,7 +1485,6 @@
    "mention": "Mentionner les joueurs reliés",
    "test": "Envoyer un message de test",
    "test_sent": "Message de test envoyé.",
-   "test_failed": "Envoi impossible : vérifiez que le bot a accès au salon.",
    "remove": "Déconnecter Discord",
    "remove_text": "Les rappels s'arrêteront. Pour retirer complètement le bot, expulsez-le aussi de votre serveur Discord.",
    "result": {
@@ -1496,7 +1494,24 @@
     "expired": "Lien expiré : recommencez.",
     "error": "La connexion à Discord a échoué. Réessayez."
    },
-   "soon": "L'intégration Discord arrive très bientôt sur E-Team Manager."
+   "soon": "L'intégration Discord arrive très bientôt sur E-Team Manager.",
+   "pick_channel": "Choisir un salon…",
+   "no_category": "Sans catégorie",
+   "no_access": "le bot n'y a pas accès",
+   "readd": "Ajouter le bot à nouveau",
+   "access_help": "Les salons grisés ne sont pas accessibles au bot. Pour en ouvrir un dans Discord : Modifier le salon > Permissions > ajouter E-Team Manager et autoriser « Voir le salon », « Envoyer des messages » et « Intégrer des liens ».",
+   "saved_no_access": "Le bot n'a plus accès au salon #{name} : ouvrez-lui ce salon dans Discord ou choisissez-en un autre.",
+   "err": {
+    "bot_token": "Le service Discord d'E-Team Manager est momentanément indisponible. Réessayez dans quelques minutes ; si cela persiste, contactez le support.",
+    "bot_not_in_guild": "Le bot E-Team Manager n'est plus sur votre serveur Discord. Ajoutez-le à nouveau pour recevoir les rappels.",
+    "missing_access": "Le bot ne voit pas ce salon. Dans Discord : Modifier le salon > Permissions > ajoutez E-Team Manager et autorisez « Voir le salon », « Envoyer des messages » et « Intégrer des liens ».",
+    "missing_permissions": "Le bot voit ce salon mais ne peut pas y écrire. Dans Discord : Modifier le salon > Permissions > E-Team Manager > autorisez « Envoyer des messages » et « Intégrer des liens ».",
+    "unknown_channel": "Ce salon n'existe plus sur votre serveur Discord. Choisissez-en un autre.",
+    "wrong_guild": "Ce salon appartient à un autre serveur Discord que celui où le bot a été ajouté.",
+    "no_channel": "Choisissez d'abord un salon.",
+    "not_installed": "Le bot n'est pas encore ajouté à un serveur Discord.",
+    "discord_down": "Discord ne répond pas pour le moment. Réessayez dans quelques minutes."
+   }
   },
   "ranks": {
    "title": "Lecture automatique des rangs",
@@ -1512,7 +1527,8 @@
    "commands_help": "Enregistre les commandes /planning, /dispos et /lier du bot auprès de Discord. À faire une fois, puis après chaque changement de commandes.",
    "commands": "Enregistrer les commandes du bot",
    "commands_done": "{n} commandes enregistrées sur Discord",
-   "commands_error": "Discord a refusé l'enregistrement des commandes. Vérifiez le jeton du bot."
+   "commands_error": "Discord a refusé l'enregistrement des commandes. Vérifiez le jeton du bot.",
+   "diag": "Diagnostic technique"
   }
  },
  "account_nav": {
@@ -1855,7 +1871,7 @@
   "terms": "conditions d'utilisation",
   "privacy": "politique de confidentialité",
   "legal": "Mentions légales",
-  "accept": "J'accepte les {terms} et la {privacy}.",
+  "accept": "J'ai au moins 13 ans (avec l'accord d'un parent si j'ai moins de 15 ans) et j'accepte les {terms} et la {privacy}.",
   "discord_accept": "En continuant avec Discord, vous acceptez les {terms} et la {privacy}.",
   "terms_title": "Conditions d'utilisation",
   "privacy_title": "Confidentialité"

@@ -20,6 +20,18 @@ export async function discordAuthorize(kind, orgId = null) {
   location.href = `https://discord.com/oauth2/authorize?${p}`;
 }
 
+/** Appelle la fonction discord-api et renvoie { data } ou { code, detail } (code stable, voir la fonction). */
+async function discordCall(body) {
+  try {
+    const res = await sb.functions.invoke('discord-api', { body });
+    if (!res.error) return { data: res.data };
+    let b = null;
+    try { b = await res.error.context?.json(); } catch { /* réponse non JSON */ }
+    return { code: b?.code || 'discord_down', detail: b?.detail || null };
+  } catch { return { code: 'discord_down', detail: null }; }
+}
+const discordErr = code => { const k = `integrations.discord.err.${code}`; const v = t(k); return v === k ? t('integrations.discord.err.discord_down') : v; };
+
 export async function render(el, r) {
   const org = state.ctx.org;
   el.innerHTML = `<div class="page">${loading()}</div>`;
@@ -32,15 +44,21 @@ export async function render(el, r) {
   ]);
   const teams = activeTeams();
   const s = inst?.settings || {};
-  let channels = null;
+  let channels = null, categories = [], chanErr = null;
   if (inst) {
-    try { const res = await sb.functions.invoke('discord-api', { body: { action: 'channels', org_id: org.id } }); channels = res.data?.channels || null; } catch { channels = null; }
+    const res = await discordCall({ action: 'channels', org_id: org.id });
+    if (res.data?.channels) { channels = res.data.channels; categories = res.data.categories || []; } else chanErr = res;
   }
+  // Salons rangés par catégorie, comme dans Discord ; ceux où le bot ne peut pas écrire sont grisés
+  const groups = channels ? [{ id: null, name: t('integrations.discord.no_category') }, ...categories]
+    .map(g => ({ ...g, items: channels.filter(c => (c.parent_id || null) === g.id) })).filter(g => g.items.length) : [];
+  const chanOpt = (c, value) => `<option value="${esc(c.id)}"${c.id === value ? ' selected' : ''}${c.can_send || c.id === value ? '' : ' disabled'}># ${esc(c.name)}${c.can_send ? '' : ` — ${esc(t('integrations.discord.no_access'))}`}</option>`;
+  const savedChan = channels?.find(c => c.id === inst?.channel_id);
   const chanField = (name, value, label, allowEmpty) => channels
-    ? `<select class="input" name="${name}" aria-label="${esc(label)}">${allowEmpty ? `<option value="">${esc(t('integrations.discord.same_channel'))}</option>` : ''}${channels.map(c => `<option value="${esc(c.id)}"${c.id === value ? ' selected' : ''}># ${esc(c.name)}</option>`).join('')}</select>`
+    ? `<select class="input" name="${name}" aria-label="${esc(label)}">${allowEmpty ? `<option value="">${esc(t('integrations.discord.same_channel'))}</option>` : `<option value="" disabled${value ? '' : ' selected'}>${esc(t('integrations.discord.pick_channel'))}</option>`}${groups.map(g => `<optgroup label="${esc(g.name)}">${g.items.map(c => chanOpt(c, value)).join('')}</optgroup>`).join('')}</select>`
     : `<input class="input" name="${name}" inputmode="numeric" pattern="[0-9]{5,25}" placeholder="${esc(t('integrations.discord.channel_id'))}" value="${esc(value || '')}" aria-label="${esc(label)}">`;
-  const SOURCES = [['riot', 'League of Legends', 'RIOT_API_KEY'], ['henrik', 'Valorant (HenrikDev)', 'HENRIK_API_KEY'], ['faceit', 'Counter-Strike 2 (FACEIT)', 'FACEIT_API_KEY'],
-    ['overfast', 'Overwatch 2 (OverFast)', '—'], ['apexstatus', 'Apex Legends (Apex Legends Status)', 'APEX_STATUS_API_KEY']];
+  const SOURCES = [['riot', 'League of Legends', 'RIOT_API_KEY'], ['henrik', 'Valorant', 'HENRIK_API_KEY'], ['faceit', 'Counter-Strike 2', 'FACEIT_API_KEY'],
+    ['overfast', 'Overwatch 2', '—'], ['apexstatus', 'Apex Legends', 'APEX_STATUS_API_KEY']];
 
   el.innerHTML = `<div class="page">
     <div class="page-head"><div><h1>${esc(t('nav.admin.integrations'))}</h1><p>${esc(t('integrations.subtitle'))}</p></div></div>
@@ -58,9 +76,13 @@ export async function render(el, r) {
             <ul class="integ__list">${['events', 'reminders', 'availability', 'commands'].map(k => `<li>${icon('tick')}${esc(t(`integrations.discord.feat.${k}`))}</li>`).join('')}</ul>
             <button class="btn btn--primary" id="dInstall">${icon('discord')}${esc(t('integrations.discord.add'))}</button>` : `
             <p class="small">${esc(t('integrations.discord.server', { name: inst.guild_name || inst.guild_id }))} · ${esc(t('integrations.discord.linked_n', { n: links.length }))} ${help(t('integrations.discord.linked_help'))}</p>
-            ${channels ? '' : `<p class="faint small">${esc(t('integrations.discord.channels_unavailable'))}</p>`}
+            ${chanErr ? `<div class="notice notice--warn" role="status"><p>${esc(discordErr(chanErr.code))}</p>
+              <div class="row" style="gap:8px">${chanErr.code === 'bot_not_in_guild' ? `<button type="button" class="btn btn--sm btn--primary" id="dReinstall">${icon('discord')}${esc(t('integrations.discord.readd'))}</button>` : ''}
+              <button type="button" class="btn btn--sm" id="dRetry">${esc(t('common.retry'))}</button></div></div>` : ''}
+            ${inst.channel_id && savedChan && !savedChan.can_send ? `<div class="notice notice--warn" role="status"><p>${esc(t('integrations.discord.saved_no_access', { name: savedChan.name }))}</p></div>` : ''}
             <form class="form" id="dForm" novalidate>
-              <label class="field"><span>${esc(t('integrations.discord.channel'))}</span>${chanField('channel_id', inst.channel_id, t('integrations.discord.channel'), false)}</label>
+              <label class="field"><span>${esc(t('integrations.discord.channel'))}</span>${chanField('channel_id', inst.channel_id, t('integrations.discord.channel'), false)}
+                ${channels ? `<small class="faint">${esc(t('integrations.discord.access_help'))}</small>` : ''}</label>
               ${teams.length > 1 ? `<details class="imp-formats"><summary>${esc(t('integrations.discord.team_channels'))}</summary>
                 <div class="stack" style="gap:8px;margin-top:10px">${teams.map(tm => `<label class="row" style="gap:10px">${teamMark(tm, 26)}<span style="min-width:140px">${esc(tm.name)}</span>
                   ${chanField(`team_${tm.id}`, s.team_channels?.[tm.id], tm.name, true)}</label>`).join('')}</div></details>` : ''}
@@ -84,14 +106,18 @@ export async function render(el, r) {
         <div class="panel__body">
           <p class="small">${esc(t('integrations.ranks.help'))}</p>
           <ul class="integ__sources">${SOURCES.map(([k, name, env]) => `<li><span class="integ__dot integ__dot--${sync?.[k] ? 'on' : 'off'}"></span><strong>${esc(name)}</strong>
-            <span class="faint small">${sync?.[k] ? esc(t('integrations.ranks.on')) : esc(t('integrations.soon'))}${state.staff && !sync?.[k] ? ` · ${esc(sync === null ? t('integrations.ranks.unknown') : t('integrations.ranks.off', { env }))}` : ''}</span></li>`).join('')}</ul>
+            <span class="faint small">${sync?.[k] ? esc(t('integrations.ranks.on')) : esc(t('integrations.soon'))}</span></li>`).join('')}</ul>
           <p class="faint small">${esc(t('integrations.ranks.manual'))}</p>
         </div>
       </section>
       ${state.staff && discordReady() ? `<section class="panel integ">
         <div class="panel__head"><h2>${esc(t('integrations.staff.title'))}</h2></div>
         <div class="panel__body"><p class="small">${esc(t('integrations.staff.commands_help'))}</p>
-          <div class="row"><button type="button" class="btn" id="dRegister">${icon('discord')}${esc(t('integrations.staff.commands'))}</button></div></div>
+          <div class="row"><button type="button" class="btn" id="dRegister">${icon('discord')}${esc(t('integrations.staff.commands'))}</button></div>
+          <details class="imp-formats"><summary>${esc(t('integrations.staff.diag'))}</summary><ul class="faint small diag">
+            <li>Discord : ${esc(chanErr ? `${chanErr.code}${chanErr.detail ? ` (${chanErr.detail})` : ''}` : inst ? 'ok' : '—')}</li>
+            ${SOURCES.filter(([k]) => !sync?.[k]).map(([k, name, env]) => `<li>${esc(name)} : ${esc(sync === null ? t('integrations.ranks.unknown') : t('integrations.ranks.off', { env }))}</li>`).join('')}
+          </ul></details></div>
       </section>` : ''}
     </div></div>`;
 
@@ -120,9 +146,13 @@ export async function render(el, r) {
     toast(t('integrations.staff.commands_done', { n: res.data.count }));
   }));
   el.querySelector('#dTest')?.addEventListener('click', e => busy(e.currentTarget, async () => {
-    const res = await sb.functions.invoke('discord-api', { body: { action: 'test', org_id: org.id } }).catch(err => ({ error: err }));
-    if (res.error || res.data?.error) toast(t('integrations.discord.test_failed'), 'error'); else toast(t('integrations.discord.test_sent'));
+    const channel = String(new FormData(form).get('channel_id') || '').trim();
+    if (!/^\d{5,25}$/.test(channel)) return toast(t('integrations.discord.channel_required'), 'error');
+    const res = await discordCall({ action: 'test', org_id: org.id, channel_id: channel });
+    if (res.data?.ok) toast(t('integrations.discord.test_sent')); else toast(discordErr(res.code), 'error');
   }));
+  el.querySelector('#dRetry')?.addEventListener('click', () => render(el, r));
+  el.querySelector('#dReinstall')?.addEventListener('click', e => busy(e.currentTarget, () => discordAuthorize('install', org.id).catch(toastError)));
   el.querySelector('#dRemove')?.addEventListener('click', async () => {
     if (!await confirmDialog({ title: t('integrations.discord.remove'), text: t('integrations.discord.remove_text'), confirm: t('integrations.discord.remove'), danger: true })) return;
     try { await rpc('discord_uninstall', { p_org: org.id }); toast(t('common.saved')); render(el, r); } catch (err) { toastError(err); }

@@ -1468,7 +1468,6 @@
     "other": "{n} members linked their account"
    },
    "linked_help": "Each member links their account from My profile to be mentioned. Others appear by nickname.",
-   "channels_unavailable": "Channel list unavailable: paste the channel ID (right-click the channel > Copy ID, developer mode on).",
    "channel": "Announcements channel",
    "channel_id": "Channel ID",
    "channel_required": "Choose the announcements channel.",
@@ -1486,7 +1485,6 @@
    "mention": "Mention linked players",
    "test": "Send a test message",
    "test_sent": "Test message sent.",
-   "test_failed": "Couldn't send: check the bot can access the channel.",
    "remove": "Disconnect Discord",
    "remove_text": "Reminders will stop. To remove the bot completely, also kick it from your Discord server.",
    "result": {
@@ -1496,7 +1494,24 @@
     "expired": "Link expired: try again.",
     "error": "Connecting to Discord failed. Try again."
    },
-   "soon": "The Discord integration is coming to E-Team Manager very soon."
+   "soon": "The Discord integration is coming to E-Team Manager very soon.",
+   "pick_channel": "Choose a channel…",
+   "no_category": "No category",
+   "no_access": "the bot has no access",
+   "readd": "Add the bot again",
+   "access_help": "Greyed-out channels are not accessible to the bot. To open one in Discord: Edit channel > Permissions > add E-Team Manager and allow \"View Channel\", \"Send Messages\" and \"Embed Links\".",
+   "saved_no_access": "The bot no longer has access to #{name}: open that channel to it in Discord or choose another one.",
+   "err": {
+    "bot_token": "E-Team Manager's Discord service is temporarily unavailable. Try again in a few minutes; if it persists, contact support.",
+    "bot_not_in_guild": "The E-Team Manager bot is no longer on your Discord server. Add it again to receive reminders.",
+    "missing_access": "The bot cannot see this channel. In Discord: Edit channel > Permissions > add E-Team Manager and allow \"View Channel\", \"Send Messages\" and \"Embed Links\".",
+    "missing_permissions": "The bot can see this channel but cannot write in it. In Discord: Edit channel > Permissions > E-Team Manager > allow \"Send Messages\" and \"Embed Links\".",
+    "unknown_channel": "This channel no longer exists on your Discord server. Choose another one.",
+    "wrong_guild": "This channel belongs to a different Discord server than the one the bot was added to.",
+    "no_channel": "Choose a channel first.",
+    "not_installed": "The bot has not been added to a Discord server yet.",
+    "discord_down": "Discord is not responding right now. Try again in a few minutes."
+   }
   },
   "ranks": {
    "title": "Automatic rank reading",
@@ -1512,7 +1527,8 @@
    "commands_help": "Registers the bot's /planning, /dispos and /lier commands with Discord. Do it once, then after each command change.",
    "commands": "Register bot commands",
    "commands_done": "{n} commands registered on Discord",
-   "commands_error": "Discord refused the command registration. Check the bot token."
+   "commands_error": "Discord refused the command registration. Check the bot token.",
+   "diag": "Technical diagnostics"
   }
  },
  "account_nav": {
@@ -1855,7 +1871,7 @@
   "terms": "terms of use",
   "privacy": "privacy policy",
   "legal": "Legal notice",
-  "accept": "I accept the {terms} and the {privacy}.",
+  "accept": "I am at least 13 (with a parent's consent if I am under 15) and I accept the {terms} and the {privacy}.",
   "discord_accept": "By continuing with Discord, you accept the {terms} and the {privacy}.",
   "terms_title": "Terms of use",
   "privacy_title": "Privacy"

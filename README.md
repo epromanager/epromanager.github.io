@@ -70,7 +70,9 @@ La base est embarquée (PGlite, dans `.local-data/`) avec exactement les mêmes 
 
 ### Sans terminal : déployer depuis le tableau de bord
 
-`supabase/dist/<fonction>.ts` contient chaque Edge Function en un seul fichier (dossier `_shared` inclus, généré par esbuild). Dans Supabase → Edge Functions → Deploy a new function → Via Editor : nommer la fonction comme le fichier, coller son contenu, déployer, puis désactiver « Verify JWT » dans ses réglages. Les secrets se règlent dans Edge Functions → Secrets.
+**Déploiement automatique** : avec le secret GitHub `SUPABASE_ACCESS_TOKEN` (jeton personnel Supabase), le workflow `supabase-functions.yml` redéploie les fonctions à chaque modification de `supabase/functions`.
+
+**Déploiement manuel** : `supabase/dist/<fonction>.ts` contient chaque Edge Function en un seul fichier (dossier `_shared` inclus, généré par esbuild). Dans Supabase → Edge Functions → Deploy a new function → Via Editor : nommer la fonction comme le fichier, coller son contenu, déployer, puis désactiver « Verify JWT » dans ses réglages. Les secrets se règlent dans Edge Functions → Secrets.
 
 ### 2. Edge Function d'invitation par e-mail
 

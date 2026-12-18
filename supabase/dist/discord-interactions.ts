@@ -19,7 +19,7 @@ var EXTRA_ORIGINS = (Deno.env.get("EXTRA_ORIGINS") || "").split(",").map((s) => 
 var serviceClient = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
 // supabase/functions/_shared/discord.ts
-var BOT_TOKEN = Deno.env.get("DISCORD_BOT_TOKEN") || "";
+var BOT_TOKEN = (Deno.env.get("DISCORD_BOT_TOKEN") || "").trim().replace(/^["']|["']$/g, "").replace(/^Bot\s+/i, "").trim();
 var CLIENT_ID = Deno.env.get("DISCORD_CLIENT_ID") || "";
 var CLIENT_SECRET = Deno.env.get("DISCORD_CLIENT_SECRET") || "";
 var PUBLIC_KEY = Deno.env.get("DISCORD_PUBLIC_KEY") || "";

@@ -1,0 +1,2 @@
+# Configuration minimale pour la CLI Supabase (déploiement des fonctions par GitHub Actions).
+project_id = "e-team-manager"

@@ -150,7 +150,7 @@ async function route() {
     resetOrg();
     const mod = await (SOLO[r.name] || SOLO.login)();
     if (token !== renderToken) return;
-    root.innerHTML = (ACCOUNT_AREA.has(r.name) || r.name === 'new') && state.session ? shell(null, r) : '<main id="view" class="solo"></main>';
+    paintShell(root, (ACCOUNT_AREA.has(r.name) || r.name === 'new') && state.session ? shell(null, r) : '<main id="view" class="solo"></main>');
     bindShell(r);
     try {
       await mod.render($('#view'), { ...r, kind: r.name });
@@ -176,7 +176,7 @@ async function route() {
   if (!r.area) {
     const target = defaultOrgHash();
     if (target) return go(target);
-    root.innerHTML = shell(state.ctx, r);
+    paintShell(root, shell(state.ctx, r));
     bindShell(r);
     $('#view').innerHTML = `<div class="page">${noAccess()}</div>`;
     return;
@@ -202,7 +202,7 @@ async function route() {
   }
   sessionStorage.setItem(`etm_last_${r.area}`, location.hash);
 
-  root.innerHTML = shell(state.ctx, r);
+  paintShell(root, shell(state.ctx, r));
   bindShell(r);
   const mod = await section.load();
   if (token !== renderToken) return;
@@ -229,6 +229,16 @@ function defaultHash() {
 const sectionLabel = (area, key, team) => key === 'pools' && team ? poolsLabel(team.game) : t(`nav.${area}.${key}`);
 
 // ── Coquille ──────────────────────────────────────────────────────
+/** Redessine le cadre de l'app en gardant la position de défilement du menu latéral
+ *  (sinon chaque clic dans le bas du menu le faisait remonter tout en haut). */
+function paintShell(root, html) {
+  const nav = root.querySelector('.side__nav');
+  const y = nav ? nav.scrollTop : 0;
+  root.innerHTML = html;
+  const next = root.querySelector('.side__nav');
+  if (next && y) next.scrollTop = y;
+}
+
 function shell(ctx, r) {
   return `
     <a class="skip" href="#view">${esc(t('nav.skip'))}</a>

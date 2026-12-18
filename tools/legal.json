@@ -1,12 +1,13 @@
 {
   "_comment": "Identité de l'éditeur affichée dans les mentions légales, les CGU et la politique de confidentialité. Laisser vide un champ inconnu : la ligne n'est pas affichée. Relancer python3 tools/build-landing.py après modification.",
-  "editor": "Optidev",
-  "status_fr": "",
-  "status_en": "",
+  "editor": "Axel GUIONNET",
+  "status_fr": "entrepreneur individuel (micro-entreprise), éditeur du service E-Team Manager (Optidev)",
+  "status_en": "sole proprietor (French micro-entreprise), publisher of the E-Team Manager service (Optidev)",
   "siren": "",
   "vat": "",
   "address": "",
-  "director": "",
-  "min_age": 15,
-  "updated": "2026-12-17"
+  "director": "Axel GUIONNET",
+  "min_age": 13,
+  "updated": "2026-12-18",
+  "consent_age": 15
 }

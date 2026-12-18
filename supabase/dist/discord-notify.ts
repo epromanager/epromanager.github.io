@@ -20,13 +20,22 @@ var serviceClient = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { pers
 
 // supabase/functions/_shared/discord.ts
 var DISCORD_API = "https://discord.com/api/v10";
-var BOT_TOKEN = Deno.env.get("DISCORD_BOT_TOKEN") || "";
+var BOT_TOKEN = (Deno.env.get("DISCORD_BOT_TOKEN") || "").trim().replace(/^["']|["']$/g, "").replace(/^Bot\s+/i, "").trim();
 var CLIENT_ID = Deno.env.get("DISCORD_CLIENT_ID") || "";
 var CLIENT_SECRET = Deno.env.get("DISCORD_CLIENT_SECRET") || "";
 var PUBLIC_KEY = Deno.env.get("DISCORD_PUBLIC_KEY") || "";
 var ACCENT = 16739098;
+var DiscordError = class extends Error {
+  constructor(status, code, body) {
+    super(`Discord ${status}: ${body.slice(0, 200)}`);
+    this.status = status;
+    this.code = code;
+  }
+  status;
+  code;
+};
 async function bot(path, init = {}) {
-  if (!BOT_TOKEN) throw new Error("DISCORD_BOT_TOKEN manquant");
+  if (!BOT_TOKEN) throw new Error("no_token");
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetch(`${DISCORD_API}${path}`, {
       ...init,
@@ -37,7 +46,15 @@ async function bot(path, init = {}) {
       await new Promise((ok) => setTimeout(ok, Math.min(5e3, (r.retry_after || 1) * 1e3)));
       continue;
     }
-    if (!res.ok) throw new Error(`Discord ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    if (!res.ok) {
+      const text = await res.text();
+      let code = null;
+      try {
+        code = JSON.parse(text).code ?? null;
+      } catch {
+      }
+      throw new DiscordError(res.status, code, text);
+    }
     return res.status === 204 ? null : res.json();
   }
   throw new Error("Discord : trop de requ\xEAtes");
