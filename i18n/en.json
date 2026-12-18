@@ -1872,7 +1872,7 @@
   "privacy": "privacy policy",
   "legal": "Legal notice",
   "accept": "I am at least 13 (with a parent's consent if I am under 15) and I accept the {terms} and the {privacy}.",
-  "discord_accept": "By continuing with Discord, you accept the {terms} and the {privacy}.",
+  "discord_accept": "By continuing with Discord, you confirm you are at least 13 (with a parent's consent if under 15) and accept the {terms} and the {privacy}.",
   "terms_title": "Terms of use",
   "privacy_title": "Privacy"
  }

@@ -1981,3 +1981,7 @@ textarea[data-rich="doc"] + .rte .rte__body { min-height: 420px; padding: 22px 2
 .notice--warn { border-color: rgb(255 181 71 / .45); background: rgb(255 181 71 / .07); }
 .notice p { margin: 0; }
 .diag { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+/* Bouton « Continuer avec Discord » aux couleurs de Discord */
+.btn--discord { background: #5865F2; color: #fff; border-color: transparent; }
+.btn--discord svg { width: 20px; height: 20px; }
+@media (hover: hover) and (pointer: fine) { .btn--discord:hover { background: #4752C4; color: #fff; } }

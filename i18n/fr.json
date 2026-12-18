@@ -1872,7 +1872,7 @@
   "privacy": "politique de confidentialité",
   "legal": "Mentions légales",
   "accept": "J'ai au moins 13 ans (avec l'accord d'un parent si j'ai moins de 15 ans) et j'accepte les {terms} et la {privacy}.",
-  "discord_accept": "En continuant avec Discord, vous acceptez les {terms} et la {privacy}.",
+  "discord_accept": "En continuant avec Discord, vous confirmez avoir au moins 13 ans (avec l'accord d'un parent avant 15 ans) et acceptez les {terms} et la {privacy}.",
   "terms_title": "Conditions d'utilisation",
   "privacy_title": "Confidentialité"
  }

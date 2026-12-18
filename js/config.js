@@ -11,7 +11,7 @@ export const CONFIG = Object.freeze({
   // Langue par défaut si celle du navigateur n'est pas disponible
   defaultLocale: 'en',
   // Connexion Discord (à activer aussi dans Supabase > Authentication > Providers)
-  discordLogin: false,
+  discordLogin: true,
   // Application Discord (identifiant public) : active l'ajout du bot et la liaison des comptes
   discordClientId: '__DISCORD_CLIENT_ID__',
   // Adresse de contact affichée dans le pied de page

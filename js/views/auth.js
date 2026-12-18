@@ -1,7 +1,7 @@
 // Connexion, inscription, mot de passe oublié, nouveau mot de passe
 import { sb } from '../core/api.js';
 import { t, getLocale } from '../core/i18n.js';
-import { appUrl, esc, formData, busy, toast, toastError } from '../core/ui.js';
+import { appUrl, esc, formData, busy, icon, toast, toastError } from '../core/ui.js';
 import { CONFIG } from '../config.js';
 import { afterAuth, go } from '../app.js';
 import { verifiedTotp, verifyCode } from '../core/mfa.js';
@@ -34,7 +34,7 @@ export async function render(el, r) {
   const kind = r.kind;
   const invite = r.query.get('invite');
   const discord = CONFIG.discordLogin ? `
-    <button class="btn btn--block btn--lg" type="button" id="discordBtn">${esc(t('auth.discord'))}</button>
+    <button class="btn btn--block btn--lg btn--discord" type="button" id="discordBtn">${icon('discord')}${esc(t('auth.discord'))}</button>
     <p class="faint small auth__legal">${legalText('legal.discord_accept')}</p>
     <div class="divider">${esc(t('auth.or'))}</div>` : '';
 
@@ -92,8 +92,11 @@ export async function render(el, r) {
 
   el.querySelector('#mfaCancel')?.addEventListener('click', async () => { await sb.auth.signOut(); location.hash = '#/login'; location.reload(); });
 
-  el.querySelector('#discordBtn')?.addEventListener('click', () =>
-    sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: appUrl() } }).catch(toastError));
+  // Connexion / inscription Discord : l'invitation éventuelle suit l'aller-retour, comme pour la confirmation d'e-mail
+  el.querySelector('#discordBtn')?.addEventListener('click', e => busy(e.currentTarget, async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: appUrl(invite ? `?invite=${encodeURIComponent(invite)}` : ''), scopes: 'identify email' } });
+    if (error) throw error;
+  }).catch(toastError));
 
   form.addEventListener('submit', e => {
     e.preventDefault();
