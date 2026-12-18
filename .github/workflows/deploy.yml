@@ -57,7 +57,7 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: |
           mkdir _site
-          cp -r index.html google*.html fr games app js css i18n assets 404.html privacy.html legal.html terms.html robots.txt sitemap.xml llms.txt pricing.md site.webmanifest _site/
+          cp -r index.html google*.html indexnow-key.txt fr games app js css i18n assets 404.html privacy.html legal.html terms.html robots.txt sitemap.xml llms.txt pricing.md site.webmanifest _site/
           touch _site/.nojekyll
           SITE_URL="${SITE_URL%/}"
           grep -rl '__SITE_URL__' _site | xargs -r sed -i "s#__SITE_URL__#${SITE_URL}#g"

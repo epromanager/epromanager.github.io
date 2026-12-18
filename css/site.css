@@ -328,6 +328,7 @@ html:not(.js) .show__tabs { display: none; }
   .gcard .glogo { grid-row: auto; margin-bottom: 18px; }
   .gcard__name { font-size: 1.3rem; }
 }
+.h-week { font-size: 1.5rem; margin-top: 8px; }
 /* jeux:début (généré par tools/build-landing.py) */
 .g-league-of-legends { --g: #C89B3C; }
 .g-valorant { --g: #FF4655; }

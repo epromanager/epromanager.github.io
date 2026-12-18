@@ -25,6 +25,7 @@ _ns = {'__file__': os.path.join(ROOT, 'tools', 'games.py')}
 exec(_src, _ns)
 GAMES = sorted(_ns['GAMES'], key=lambda g: g['sort'])
 NO_COMP = {'counter-strike-2', 'rocket-league'}
+USECASES = json.load(open(os.path.join(ROOT, 'tools', 'game_usecases.json'), encoding='utf-8'))
 
 # ── Chemins ──────────────────────────────────────────────────────────
 # Chaque page a une clé ; PATHS[clé][langue] = chemin depuis la racine du site.
@@ -255,8 +256,11 @@ GT = {
         'account': 'Game account', 'account_v': 'Each player adds their {label} to the roster', 'ranks': 'Ranks', 'ranks_v': '{n} rank tiers, from {first} to {last}',
         'common_title': 'And everything else the organization needs', 'common': ['Planning with call-ups and attendance', 'Availability heat map and best slot finder', 'Coaching: VOD reviews and player goals', 'Discord announcements and reminders', 'Team tasks and documents', 'Roles and permissions per team'],
         'cta_title': 'Set up your {short} team', 'others': 'Other games', 'bc_home': 'Home', 'bc_games': 'Games',
+        'use_title': 'How a {name} team uses E-Team Manager', 'week_title': 'A typical week',
         'faq': [('Is E-Team Manager made for {name} teams?', 'Yes. A {name} team in E-Team Manager uses the game\'s own positions ({pos}){chars_part}, and the planning, availability, stats and coaching tools shared by every team of the organization.'),
-                ('How much does it cost for a {name} team?', 'Nothing during early access: every feature is free, with no limit on teams or players and no payment card.')],
+                ('How much does it cost for a {name} team?', 'Nothing during early access: every feature is free, with no limit on teams or players and no payment card.'),
+                ('Can I run several {name} teams in the same organization?', 'Yes. An organization can have as many teams as it needs, for example a main roster and an academy, each with its own planning, players and staff.'),
+                ('Do {name} players need to install anything?', 'No. E-Team Manager runs in the browser, on computer and phone. Players can sign in with Discord in one click and receive reminders in your Discord server.')],
         'chars_part': ', its {n} {word}'},
  'fr': {'title': 'Gestion d\'équipe {name}', 'h1': 'Gestion d\'équipe {name}',
         'desc': 'Gestion d\'équipe {name} gratuite : planning des scrims, disponibilités, {extra}stats par map et coaching pour votre roster.',
@@ -267,8 +271,11 @@ GT = {
         'account': 'Compte de jeu', 'account_v': 'Chaque joueur ajoute son {label} à l\'effectif', 'ranks': 'Rangs', 'ranks_v': '{n} paliers de rang, de {first} à {last}',
         'common_title': 'Et tout ce dont la structure a besoin', 'common': ['Planning avec convocations et présences', 'Carte des disponibilités et meilleur créneau', 'Coaching : reviews de VOD et axes de travail', 'Annonces et rappels sur Discord', 'Tâches et documents d\'équipe', 'Rôles et droits par équipe'],
         'cta_title': 'Montez votre équipe {short}', 'others': 'Autres jeux', 'bc_home': 'Accueil', 'bc_games': 'Jeux',
+        'use_title': 'Comment une équipe {name} utilise E-Team Manager', 'week_title': 'Une semaine type',
         'faq': [('E-Team Manager est-il fait pour les équipes {name} ?', 'Oui. Une équipe {name} dans E-Team Manager utilise les postes du jeu ({pos}){chars_part}, ainsi que le planning, les disponibilités, les statistiques et le coaching communs à toutes les équipes de la structure.'),
-                ('Combien coûte E-Team Manager pour une équipe {name} ?', 'Rien pendant l\'accès anticipé : toutes les fonctionnalités sont gratuites, sans limite d\'équipes ni de joueurs et sans carte bancaire.')],
+                ('Combien coûte E-Team Manager pour une équipe {name} ?', 'Rien pendant l\'accès anticipé : toutes les fonctionnalités sont gratuites, sans limite d\'équipes ni de joueurs et sans carte bancaire.'),
+                ('Peut-on gérer plusieurs équipes {name} dans la même structure ?', 'Oui. Une structure peut avoir autant d\'équipes que nécessaire, par exemple un roster principal et une académie, chacune avec son planning, ses joueurs et son staff.'),
+                ('Les joueurs {name} doivent-ils installer quelque chose ?', 'Non. E-Team Manager fonctionne dans le navigateur, sur ordinateur comme sur téléphone. Les joueurs se connectent avec Discord en un clic et reçoivent les rappels sur votre serveur Discord.')],
         'chars_part': ', ses {n} {word}'},
 }
 
@@ -552,7 +559,12 @@ def game_page(lang, g):
     <figure class="gspec__shot">{picture(path, lang, shot, c['alt'][shot], sizes='(max-width: 900px) 100vw, 50vw')}</figure>
   </div></section>
 
-  <section class="band" aria-labelledby="h-common"><div class="wrap">
+  <section class="band" aria-labelledby="h-use"><div class="wrap gspec">
+    <div><h2 id="h-use">{e(t['use_title'].format(name=g['name']))}</h2>{''.join(f'<p class="lead">{e(x)}</p>' for x in USECASES[g['slug']][lang])}</div>
+    <div><h3 class="h-week">{e(t['week_title'])}</h3><ul class="ticks">{''.join(f'<li>{ICON["yes"]}{e(x)}</li>' for x in USECASES[g['slug']]['week'][lang])}</ul></div>
+  </div></section>
+
+  <section aria-labelledby="h-common"><div class="wrap">
     <h2 id="h-common">{e(t['common_title'])}</h2><ul class="ticks ticks--cols">{common}</ul></div></section>
 
   <section aria-labelledby="h-gfaq"><div class="wrap wrap--narrow">
