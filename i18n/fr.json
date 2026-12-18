@@ -159,7 +159,11 @@
   "not_confirmed": "Confirmez d'abord votre adresse e-mail : cliquez sur le lien reçu.",
   "rate_limited": "Trop de tentatives. Patientez une minute avant de réessayer.",
   "weak_password": "Mot de passe trop faible : 8 caractères minimum, avec des lettres et des chiffres.",
-  "link_expired": "Ce lien a expiré. Demandez-en un nouveau."
+  "link_expired": "Ce lien a expiré. Demandez-en un nouveau.",
+  "oauth": {
+   "identity_taken": "Ce compte Discord est déjà utilisé par un autre compte E-Team Manager. Contactez le support pour regrouper les deux comptes.",
+   "failed": "La connexion avec Discord n'a pas abouti. Réessayez."
+  }
  },
  "invite": {
   "you_are_invited": "Vous êtes invité à rejoindre",
@@ -1604,7 +1608,10 @@
    "perk_commands": "Commandes /planning et /dispos",
    "not_configured": "Pas encore configuré sur cette plateforme",
    "unlink_text": "Vous ne serez plus mentionné et ne pourrez plus répondre depuis Discord.",
-   "games_hint": "Les rangs Riot, FACEIT, Overwatch et Apex se lisent à partir de vos identifiants :"
+   "games_hint": "Les rangs Riot, FACEIT, Overwatch et Apex se lisent à partir de vos identifiants :",
+   "discord_login_on": "Relié à {name} : vous pouvez vous connecter avec Discord ou avec votre e-mail.",
+   "enable_login": "Activer la connexion avec Discord",
+   "perk_login": "Connexion en un clic avec « Continuer avec Discord »"
   },
   "notifications": {
    "title": "Notifications",

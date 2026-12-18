@@ -510,9 +510,14 @@ async function start() {
     await loadSession();
     // Nettoie l'URL : jetons d'authentification et ?invite= ne doivent pas rester dans l'historique
     if (ARRIVAL.invite) sessionStorage.setItem('etm_pending_invite', ARRIVAL.invite);
+    // Retour de Discord en erreur (ex. compte Discord déjà utilisé par un autre compte)
+    const qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const oauthErr = qs.get('error_code') || hs.get('error_code') || ((qs.get('error_description') || hs.get('error_description')) ? 'oauth' : '');
     if (ARRIVAL.invite || /access_token|error_description|[?&]code=/.test(location.href)) {
-      history.replaceState(null, '', location.pathname + (ARRIVAL.invite ? `#/invite/${encodeURIComponent(ARRIVAL.invite)}` : ''));
+      const keep = location.hash.startsWith('#/') ? location.hash.split('?')[0] : '';
+      history.replaceState(null, '', location.pathname + (ARRIVAL.invite ? `#/invite/${encodeURIComponent(ARRIVAL.invite)}` : keep));
     }
+    if (oauthErr) setTimeout(() => toast(t(oauthErr === 'identity_already_exists' ? 'auth.oauth.identity_taken' : 'auth.oauth.failed'), 'error'), 400);
     if (state.session && ARRIVAL.authType === 'invite') state.needsPassword = true;
     if (state.session) {
       state.mfaPending = await needsMfa();

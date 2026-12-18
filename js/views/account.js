@@ -1,9 +1,10 @@
 // Mon compte : profil, comptes de jeu, connexions, notifications, préférences, sécurité, données
+import { CONFIG } from '../config.js';
 import { legalHref } from '../core/legal.js';
 import { sb, q, rpc } from '../core/api.js';
 import { t, getLanguages, getLocale, setLocale, fmt } from '../core/i18n.js';
 import { state, loadProfile, pref, savePrefs } from '../core/store.js';
-import { esc, icon, avatar, busy, formData, toast, toastError, confirmDialog, gameChip } from '../core/ui.js';
+import { appUrl, esc, icon, avatar, busy, formData, toast, toastError, confirmDialog, gameChip } from '../core/ui.js';
 import { accountOf, accountLabel, accountPlaceholder } from '../core/game.js';
 import { accountSpec, REGIONS, platformsOf } from '../core/accounts.js';
 import { verifiedTotp, enrollTotp, verifyCode, unenroll } from '../core/mfa.js';
@@ -125,26 +126,46 @@ async function games(box) {
 }
 
 // ── Connexions ────────────────────────────────────────────────────
+// Discord est relié comme identité de connexion Supabase (linkIdentity) : « Continuer avec Discord »
+// ouvre alors ce même compte. La liaison au bot (discord_links) suit automatiquement (déclencheur en base).
 async function connections(box, r) {
   const res = r.query?.get('discord');
   if (res) { toast(t(`integrations.discord.result.${res}`), res === 'linked' ? 'success' : 'error'); history.replaceState(null, '', location.hash.split('?')[0]); }
+  const { data: idData } = await sb.auth.getUserIdentities().catch(() => ({ data: null }));
+  const identities = idData?.identities || [];
+  const discordId = identities.find(i => i.provider === 'discord');
   const link = discordReady() ? await q(sb.from('discord_links').select('*').eq('user_id', state.session.user.id).maybeSingle()).catch(() => null) : null;
+  const name = link?.username || discordId?.identity_data?.custom_claims?.global_name || discordId?.identity_data?.full_name || discordId?.identity_data?.name || link?.discord_id || '';
+  const canLogin = CONFIG.discordLogin;
+  const status = discordId ? t('account.connections.discord_login_on', { name })
+    : link ? t('profile.discord_linked', { name }) : t('account.connections.discord_text');
+  let action;
+  if (canLogin && !discordId) action = `<button class="btn btn--primary" id="dLinkId">${icon('discord')}${esc(t(link ? 'account.connections.enable_login' : 'profile.discord_link'))}</button>`;
+  else if (!canLogin && discordReady() && !link) action = `<button class="btn btn--primary" id="dLink">${icon('discord')}${esc(t('profile.discord_link'))}</button>`;
+  else action = `<span class="pill pill--ok">${icon('tick')}${esc(t('integrations.discord.linked'))}</span>`;
+  // Délier n'est possible que s'il reste un autre moyen de connexion (e-mail)
+  const canUnlink = (discordId && identities.length > 1) || (!discordId && link);
   box.innerHTML = `
     <section class="panel"><div class="panel__body conn">
       <span class="conn__logo conn__logo--discord">${icon('discord')}</span>
       <div class="conn__txt"><strong>Discord</strong>
-        <p class="muted small">${esc(link ? t('profile.discord_linked', { name: link.username || link.discord_id }) : t('account.connections.discord_text'))}</p>
-        <ul class="conn__perks">${['mentions', 'buttons', 'commands'].map(k => `<li>${icon('tick')}${esc(t(`account.connections.perk_${k}`))}</li>`).join('')}</ul></div>
-      <div class="conn__act">${!discordReady()
-        ? `<span class="pill">${esc(t('account.connections.not_configured'))}</span>`
-        : link ? `<span class="pill pill--ok">${icon('tick')}${esc(t('integrations.discord.linked'))}</span><button class="btn btn--ghost btn--sm" id="dUnlink">${esc(t('profile.discord_unlink'))}</button>`
-        : `<button class="btn btn--primary" id="dLink">${icon('discord')}${esc(t('profile.discord_link'))}</button>`}</div>
+        <p class="muted small">${esc(status)}</p>
+        <ul class="conn__perks">${['login', 'mentions', 'buttons', 'commands'].filter(k => k !== 'login' || canLogin).map(k => `<li>${icon('tick')}${esc(t(`account.connections.perk_${k}`))}</li>`).join('')}</ul></div>
+      <div class="conn__act">${action}${canUnlink ? `<button class="btn btn--ghost btn--sm" id="dUnlink">${esc(t('profile.discord_unlink'))}</button>` : ''}</div>
     </div></section>
     <p class="faint small">${esc(t('account.connections.games_hint'))} <a class="link" href="#/account/games">${esc(t('account_nav.games'))}</a></p>`;
+  box.querySelector('#dLinkId')?.addEventListener('click', e => busy(e.currentTarget, async () => {
+    const { error } = await sb.auth.linkIdentity({ provider: 'discord', options: { redirectTo: appUrl('#/account/connections'), scopes: 'identify email' } });
+    if (error) throw error;
+  }).catch(toastError));
   box.querySelector('#dLink')?.addEventListener('click', e => busy(e.currentTarget, () => discordAuthorize('link').catch(toastError)));
   box.querySelector('#dUnlink')?.addEventListener('click', async () => {
     if (!await confirmDialog({ title: t('profile.discord_unlink'), text: t('account.connections.unlink_text'), confirm: t('profile.discord_unlink'), danger: true })) return;
-    try { await rpc('discord_unlink'); toast(t('common.saved')); connections(box, r); } catch (err) { toastError(err); }
+    try {
+      if (discordId) { const { error } = await sb.auth.unlinkIdentity(discordId); if (error) throw error; }
+      await rpc('discord_unlink').catch(() => null);
+      toast(t('common.saved')); connections(box, r);
+    } catch (err) { toastError(err); }
   });
 }
 
