@@ -41,7 +41,7 @@ jobs:
         if: steps.cfg.outputs.enabled == 'true'
         with:
           version: latest
-      - name: Déployer les fonctions (vérification JWT désactivée : chaque fonction contrôle elle-même l'appelant)
+      - name: Déployer les fonctions (sans vérification JWT, chaque fonction contrôle l'appelant)
         if: steps.cfg.outputs.enabled == 'true'
         run: |
           for dir in supabase/functions/*/; do
