@@ -73,7 +73,9 @@
    "roster": "Effectif",
    "manage": "Gestion de l'équipe",
    "tasks": "Tâches",
-   "docs": "Documents"
+   "docs": "Documents",
+   "scrims": "Trouver un scrim",
+   "players": "Trouver un joueur"
   },
   "skip": "Aller au contenu",
   "menu_short": "Menu",
@@ -96,7 +98,8 @@
    "work": "Espace de travail",
    "people": "Personnes",
    "org": "Organisation",
-   "config": "Réglages"
+   "config": "Réglages",
+   "find": "Rechercher"
   }
  },
  "auth": {
@@ -635,7 +638,10 @@
   },
   "avg_kills": "{n} kills en moyenne",
   "lobby": "Lobby / tournoi",
-  "lobby_ph": "ex. Scrims ALGS lobby A"
+  "lobby_ph": "ex. Scrims ALGS lobby A",
+  "result_title": "Rentrer le résultat",
+  "result_for": "Résultat de « {title} ». Saisissez le score, ou importez la partie pour remplir les statistiques.",
+  "result_done": "Le résultat de ce scrim est déjà enregistré."
  },
  "teams": {
   "title": "Équipes",
@@ -1419,7 +1425,8 @@
    "score": "Score",
    "saves": "Arrêts",
    "shots": "Tirs",
-   "goals": "Buts"
+   "goals": "Buts",
+   "pinks": "Balises"
   },
   "src": {
    "manual": "Saisie manuelle",
@@ -1449,6 +1456,26 @@
    "empty": "Aucun joueur trouvé dans ce fichier.",
    "unknown": "Format non reconnu pour {game}. Vérifiez la liste des formats acceptés.",
    "already": "Cette partie a déjà été importée."
+  },
+  "fetch": {
+   "label_lol": "Identifiant de la partie (API Riot)",
+   "label_valo": "Identifiant de la partie (HenrikDev)",
+   "get": "Récupérer",
+   "recent": "Dernières parties de l'équipe",
+   "pick": "Importer",
+   "custom": "Partie personnalisée",
+   "none": "Aucune partie récente trouvée pour les comptes de jeu des joueurs.",
+   "or": "ou importez un fichier",
+   "err": {
+    "not_configured": "L'import par identifiant n'est pas encore activé sur la plateforme : importez le fichier de la partie.",
+    "bad_id": "Identifiant invalide. Exemple : EUW1_7012345678.",
+    "not_found": "Partie introuvable.",
+    "no_accounts": "Aucun joueur de l'équipe n'a relié son compte de jeu (Mon compte → Comptes de jeu).",
+    "rate_limited": "Trop de requêtes vers l'API, réessayez dans une minute.",
+    "bad_key": "La clé d'API de la plateforme a expiré. Importez le fichier en attendant.",
+    "forbidden": "Vous ne pouvez pas gérer les matchs de cette équipe.",
+    "api_error": "Impossible de récupérer la partie pour le moment."
+   }
   }
  },
  "integrations": {
@@ -1574,7 +1601,10 @@
    "ticket_update": "Nouvelle réponse sur la demande #{number} : {subject}",
    "ticket_reply": "Le support a répondu à votre demande #{number}",
    "ticket_status": "Votre demande #{number} est passée à « {status} »",
-   "idea_status": "Idée « {title} » : {status}"
+   "idea_status": "Idée « {title} » : {status}",
+   "platform_message": "Message de l'équipe E-Team Manager : {title}",
+   "patch_note": "Nouvelle version {version} : découvrez les nouveautés",
+   "result_due": "{title} est terminé : rentrez le résultat pour {team}"
   }
  },
  "account": {
@@ -1882,5 +1912,96 @@
   "discord_accept": "En continuant avec Discord, vous confirmez avoir au moins 13 ans (avec l'accord d'un parent avant 15 ans) et acceptez les {terms} et la {privacy}.",
   "terms_title": "Conditions d'utilisation",
   "privacy_title": "Confidentialité"
+ },
+ "announce": {
+  "patch_title": "Nouveautés de la version {version}",
+  "from": "L'équipe E-Team Manager",
+  "for": "pour {name}",
+  "more": "Encore {n} message(s)",
+  "next": "Suivant",
+  "got_it": "C'est noté"
+ },
+ "lol": {
+  "title": "Analyse de l'équipe",
+  "empty": "Importez des parties (replay .rofl ou JSON de l'API Riot) pour voir l'économie, l'agression, la vision et la répartition par poste.",
+  "games": "{n} parties · {w} V – {l} D · {m} min en moyenne",
+  "economy": "Économie",
+  "aggression": "Agression",
+  "vision": "Vision",
+  "gold_min": "Or par minute",
+  "cs_min": "CS par minute",
+  "first_tower": "Première tourelle",
+  "dmg_min": "Dégâts par minute",
+  "kills": "Kills par partie",
+  "deaths": "Morts par partie",
+  "assists": "Assists par partie",
+  "vision_score": "Score de vision",
+  "vision_min": "Vision par minute",
+  "by_role": "Répartition par poste",
+  "no_roles": "Les postes des joueurs ne sont pas dans les parties importées : la répartition par poste apparaîtra avec des replays .rofl ou le JSON de l'API Riot.",
+  "radar": {
+   "gold_pct": "Part de l'or (%)",
+   "dmg_pct": "Part des dégâts (%)",
+   "kp_pct": "Participation aux kills (%)",
+   "pinks": "Balises de contrôle achetées"
+  },
+  "role": {
+   "top": "Top",
+   "jungle": "Jungle",
+   "mid": "Mid",
+   "adc": "ADC",
+   "support": "Support"
+  }
+ },
+ "finder": {
+  "soon": "En développement",
+  "soon_short": "Bientôt",
+  "notify": "Vous serez prévenu dans la cloche dès l'ouverture.",
+  "scrims": {
+   "subtitle": "Des adversaires {game} à votre niveau, quand vous êtes disponibles.",
+   "title": "Le scrim finder {game} arrive",
+   "lead": "Publiez vos créneaux, trouvez des équipes {game} de votre niveau et calez un scrim en quelques clics, sans passer par dix serveurs Discord.",
+   "perk": {
+    "level": "Seulement des équipes {game}, filtrées par niveau et par région",
+    "slots": "Vos créneaux libres proposés automatiquement à partir des disponibilités",
+    "planning": "Le scrim accepté s'ajoute au planning et convoque les joueurs",
+    "results": "Résultats et statistiques reliés au scrim une fois joué"
+   }
+  },
+  "players": {
+   "subtitle": "Des joueurs {game} qui cherchent une équipe.",
+   "title": "Le recrutement {game} arrive",
+   "lead": "Publiez un poste libre dans l'équipe et parcourez les joueurs {game} disponibles, avec leur poste, leur rang et leurs disponibilités.",
+   "perk": {
+    "roles": "Recherche par poste : il vous manque un jungler, un support, un IGL…",
+    "rank": "Rangs lus depuis les comptes de jeu reliés",
+    "trial": "Invitation à une période d'essai en un clic",
+    "roster": "Le joueur retenu rejoint l'effectif avec son poste"
+   }
+  }
+ },
+ "public": {
+  "settings": {
+   "title": "Page publique",
+   "help": "Une vitrine à partager : vos équipes, leurs effectifs (pseudos et postes) et leurs résultats. Aucune adresse e-mail ni donnée privée n'y apparaît.",
+   "enable": "Publier la page de la structure",
+   "link": "Lien de la page publique",
+   "open": "Voir la page",
+   "bio": "Présentation",
+   "bio_ph": "Qui vous êtes, vos ambitions, vos titres…",
+   "socials": "Réseaux et liens",
+   "teams": "Équipes affichées",
+   "bad_link": "Les liens doivent commencer par https://"
+  },
+  "social": {
+   "website": "Site web",
+   "x": "X (Twitter)",
+   "twitch": "Twitch",
+   "youtube": "YouTube",
+   "discord": "Invitation Discord",
+   "instagram": "Instagram",
+   "tiktok": "TikTok",
+   "liquipedia": "Liquipedia"
+  }
  }
 }

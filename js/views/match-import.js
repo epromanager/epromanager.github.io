@@ -4,11 +4,12 @@ import { t, fmt } from '../core/i18n.js';
 import { state, directory } from '../core/store.js';
 import { esc, icon, openModal, closeModal, busy, toast, toastError, toLocalInput, fromLocalInput, errorMessage } from '../core/ui.js';
 import { characters, charTile, accountOf, isBattleRoyale, matchSides, sideLabel } from '../core/game.js';
-import { parseMatch, ImportError, IMPORT_HELP, IMPORT_LINKS } from '../core/importers.js';
+import { parseMatch, matchDetails, ImportError, IMPORT_HELP, IMPORT_LINKS } from '../core/importers.js';
 import { rosterOf } from './roster.js';
 import { richView } from '../core/rich.js';
 
 const KINDS = ['scrim', 'official', 'tournament', 'training'];
+const FETCHABLE = new Set(['league-of-legends', 'valorant']);
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9#]/g, '');
 
 /** Libellé d'une colonne de statistique (clé traduite si connue, sinon la clé telle quelle). */
@@ -17,7 +18,7 @@ export const statLabel = k => { const v = t(`import.stat.${k}`); return v === `i
 export const colsFor = (game, rows) => STAT_COLS[game.slug] || [...new Set(rows.flatMap(r => Object.keys(r.stats || r.avg || {})))].filter(k => k !== 'role').slice(0, 5);
 /** Colonnes de statistiques affichées selon le jeu. */
 export const STAT_COLS = {
-  'league-of-legends': ['cs', 'gold', 'dmg', 'vision'],
+  'league-of-legends': ['cs', 'gold', 'dmg', 'vision', 'pinks'],
   valorant: ['acs', 'adr', 'hs'],
   'rainbow-six-siege': ['hs'],
   'rocket-league': ['score', 'saves', 'shots'],
@@ -34,7 +35,7 @@ function matchRoster(team, row) {
   }) || null;
 }
 
-export async function importMatch(team, comps, onDone) {
+export async function importMatch(team, comps, onDone, opts = {}) {
   await directory();
   const g = team.game;
   const lib = g.has_characters ? await characters(g).catch(() => null) : null;
@@ -44,6 +45,14 @@ export async function importMatch(team, comps, onDone) {
   const m = openModal({
     title: t('import.title'), wide: true,
     body: `<div id="impBody">
+      ${FETCHABLE.has(g.slug) ? `<section class="imp-fetch">
+        <label class="field"><span>${esc(t(`import.fetch.label_${g.slug === 'valorant' ? 'valo' : 'lol'}`))}</span>
+          <span class="row"><input class="input" id="impId" maxlength="64" placeholder="${esc(g.slug === 'valorant' ? 'a1b2c3d4-…' : 'EUW1_7012345678')}" autocomplete="off">
+          <button type="button" class="btn" id="impFetch">${esc(t('import.fetch.get'))}</button>
+          <button type="button" class="btn btn--ghost" id="impRecent">${icon('clock')}${esc(t('import.fetch.recent'))}</button></span></label>
+        <div id="impList"></div>
+        <p class="faint small imp-or">${esc(t('import.fetch.or'))}</p>
+      </section>` : ''}
       <div class="drop" id="impDrop" tabindex="0" role="button" aria-label="${esc(t('import.choose'))}">
         ${icon('upload')}<strong>${esc(t('import.drop'))}</strong><span class="faint small">${esc(t('import.drop_help'))}</span>
         <input type="file" id="impFile" accept=".json,.rofl,.csv,.txt,application/json,text/csv" hidden>
@@ -77,6 +86,28 @@ export async function importMatch(team, comps, onDone) {
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('is-over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); });
   fileIn.addEventListener('change', () => { if (fileIn.files[0]) read(fileIn.files[0]); });
   m.querySelector('#impRead').addEventListener('click', () => read(m.querySelector('#impText').value));
+  // Import par identifiant de partie (API Riot / HenrikDev, côté serveur)
+  const fetchErr = code => toast(t(`import.fetch.err.${code}`) === `import.fetch.err.${code}` ? t('import.fetch.err.api_error') : t(`import.fetch.err.${code}`), 'error');
+  const call = async payload => {
+    const { data, error } = await sb.functions.invoke('match-fetch', { body: { team_id: team.id, ...payload } });
+    if (error) { let code = 'api_error'; try { code = (await error.context?.json())?.error || code; } catch { /* ignore */ } throw new Error(code); }
+    return data;
+  };
+  const getOne = async (id, btn) => busy(btn, async () => {
+    try { const d = await call({ match_id: id }); await read(JSON.stringify(d.match)); } catch (err) { fetchErr(err.message); }
+  });
+  m.querySelector('#impFetch')?.addEventListener('click', e => { const id = m.querySelector('#impId').value.trim(); if (id) getOne(id, e.currentTarget); });
+  m.querySelector('#impRecent')?.addEventListener('click', e => busy(e.currentTarget, async () => {
+    try {
+      const d = await call({ recent: true });
+      const box = m.querySelector('#impList');
+      box.innerHTML = d.matches?.length ? `<ul class="list list--click imp-recent">${d.matches.map(x => `<li data-mid="${esc(x.id)}"><div class="list__main">
+          <div class="list__title">${esc(x.custom ? t('import.fetch.custom') : (x.mode || ''))}${x.map ? ` · ${esc(x.map)}` : ''}</div>
+          <div class="list__meta"><span>${esc(fmt.dateTime(x.played_at))}</span><span>${esc(Math.round((x.duration || 0) / 60))} min</span></div></div>
+          <button type="button" class="btn btn--sm">${esc(t('import.fetch.pick'))}</button></li>`).join('')}</ul>` : `<p class="faint small">${esc(t('import.fetch.none'))}</p>`;
+      box.querySelectorAll('[data-mid]').forEach(li => li.querySelector('button').addEventListener('click', ev => getOne(li.dataset.mid, ev.currentTarget)));
+    } catch (err) { fetchErr(err.message); }
+  }));
 
   function review() {
     const roster = rosterOf(team);
@@ -99,11 +130,11 @@ export async function importMatch(team, comps, onDone) {
         <form class="form" id="impForm" novalidate>
           <div class="form__row">
             <label class="field"><span>${esc(t('import.our_team'))}</span><select id="impOurs">${parsed.teams.map((x, i) => `<option value="${i}"${i === ours ? ' selected' : ''}>${esc(x.label)} — ${esc(x.players.map(p => p.name).slice(0, 5).join(', '))}</option>`).join('')}</select></label>
-            <label class="field"><span>${esc(t(br ? 'matches.lobby' : 'matches.opponent'))}</span><input name="opponent" required maxlength="60" value="${esc(opp)}"></label>
+            <label class="field"><span>${esc(t(br ? 'matches.lobby' : 'matches.opponent'))}</span><input name="opponent" required maxlength="60" value="${esc(opp || opts.opponent || '')}"></label>
           </div>
           <div class="form__row form__row--3">
-            <label class="field"><span>${esc(t('matches.kind_label'))}</span><select name="kind">${KINDS.map(k => `<option value="${k}">${esc(t(`matches.kind.${k}`))}</option>`).join('')}</select></label>
-            <label class="field"><span>${esc(t('matches.date'))}</span><input type="datetime-local" name="played_at" required value="${toLocalInput(parsed.played_at || new Date())}"></label>
+            <label class="field"><span>${esc(t('matches.kind_label'))}</span><select name="kind">${KINDS.map(k => `<option value="${k}"${(opts.kind || 'scrim') === k ? ' selected' : ''}>${esc(t(`matches.kind.${k}`))}</option>`).join('')}</select></label>
+            <label class="field"><span>${esc(t('matches.date'))}</span><input type="datetime-local" name="played_at" required value="${toLocalInput(parsed.played_at || opts.played_at || new Date())}"></label>
             <label class="field"><span>${esc(t('matches.composition'))}</span><select name="composition_id"><option value="">—</option>${comps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
           </div>
           <div class="form__row form__row--3">
@@ -149,7 +180,8 @@ export async function importMatch(team, comps, onDone) {
       opponent: v.opponent, kind: v.kind, played_at: fromLocalInput(v.played_at), composition_id: v.composition_id || null, map: v.map || parsed.map || null,
       side: v.side || null, score_us: n(v.score_us), score_them: n(v.score_them), placement: n(v.placement),
       source: parsed.source, ext_id: parsed.ext_id, duration: parsed.duration,
-      details: { rounds: parsed.rounds || null, objectives: parsed.teams[ours]?.objectives || null },
+      details: matchDetails(parsed, ours),
+      ...(opts.event_id ? { event_id: opts.event_id } : {}),
     };
     busy(e.currentTarget, async () => {
       try {

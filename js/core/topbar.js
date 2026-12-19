@@ -3,9 +3,11 @@ import { sb, q, rpc } from './api.js';
 import { t, fmt } from './i18n.js';
 import { state } from './store.js';
 import { esc, icon, $ } from './ui.js';
+import { openPlatformMessage } from './announce.js';
 
 const KIND_ICON = { event_invite: 'calendar', event_moved: 'clock', event_cancelled: 'x', event_nudge: 'megaphone',
-  ticket_new: 'inbox', ticket_update: 'message', ticket_reply: 'message', ticket_status: 'tick', idea_status: 'bulb' };
+  ticket_new: 'inbox', ticket_update: 'message', ticket_reply: 'message', ticket_status: 'tick', idea_status: 'bulb',
+  platform_message: 'megaphone', result_due: 'trophy' };
 
 /** Lien vers ce que concerne une notification. */
 export function notifHref(n) {
@@ -17,14 +19,17 @@ export function notifHref(n) {
   if (n.kind === 'ticket_new' || n.kind === 'ticket_update') return `#/support/inbox/${encodeURIComponent(d.ticket_id)}`;
   if (n.kind.startsWith('ticket_')) return `#/support/tickets/${encodeURIComponent(d.ticket_id)}`;
   if (n.kind === 'idea_status') return `#/support/ideas?id=${encodeURIComponent(d.idea_id)}`;
+  if (n.kind === 'result_due' && d.org_slug && d.team_id) return `#/o/${encodeURIComponent(d.org_slug)}/t/${encodeURIComponent(d.team_id)}/stats?result=${encodeURIComponent(d.event_id)}`;
+  if (n.kind === 'platform_message') return '#/';
   return '#/';
 }
 
 export function notifText(n) {
   const d = n.data || {};
   const when = d.starts_at ? fmt.dateTime(d.starts_at) : '';
-  return t(`notif.kind.${n.kind}`, {
-    title: d.title || '', when, org: d.org_name || '', number: d.number || '', subject: d.subject || '',
+  const key = n.kind === 'platform_message' && d.kind === 'patch_note' ? 'patch_note' : n.kind;
+  return t(`notif.kind.${key}`, {
+    title: d.title || '', when, org: d.org_name || '', team: d.team_name || '', version: d.version || '', number: d.number || '', subject: d.subject || '',
     status: d.status ? t(n.kind === 'idea_status' ? `ideas.status.${d.status}` : `support.status.${d.status}`) : '',
   });
 }
@@ -84,7 +89,10 @@ export function bindTopbar({ go }) {
     panel.querySelectorAll('a[data-id]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       rpc('mark_notifications_read', { p_ids: [a.dataset.id] }).catch(() => {}).finally(refreshCounts);
-      close(); go(a.getAttribute('href'));
+      close();
+      const n = rows.find(x => x.id === a.dataset.id);
+      if (n?.kind === 'platform_message') return openPlatformMessage(n.data?.message_id);
+      go(a.getAttribute('href'));
     }));
   }
 

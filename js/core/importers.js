@@ -36,7 +36,8 @@ function lolFromStatsJson(rows, meta = {}) {
       name: clean(name), account: gameName && tag ? `${gameName}#${tag}` : clean(name),
       character: clean(get(p, 'SKIN', 'championName')), k: int(get(p, 'CHAMPIONS_KILLED')), d: int(get(p, 'NUM_DEATHS')), a: int(get(p, 'ASSISTS')),
       stats: compact({ cs: (int(get(p, 'MINIONS_KILLED')) || 0) + (int(get(p, 'NEUTRAL_MINIONS_KILLED')) || 0), gold: int(get(p, 'GOLD_EARNED')),
-        dmg: int(get(p, 'TOTAL_DAMAGE_DEALT_TO_CHAMPIONS')), vision: int(get(p, 'VISION_SCORE')), role: clean(get(p, 'TEAM_POSITION', 'INDIVIDUAL_POSITION')).toLowerCase() || null }),
+        dmg: int(get(p, 'TOTAL_DAMAGE_DEALT_TO_CHAMPIONS')), vision: int(get(p, 'VISION_SCORE')), pinks: int(get(p, 'VISION_WARDS_BOUGHT_IN_GAME')),
+        role: clean(get(p, 'TEAM_POSITION', 'INDIVIDUAL_POSITION')).toLowerCase() || null }),
     });
   }
   const kills = list => list.reduce((s, p) => s + (p.k || 0), 0);
@@ -81,10 +82,12 @@ function lolMatchV5(o) {
     const players = byTeam(id).map(p => ({
       name: clean(p.riotIdGameName || p.summonerName), account: p.riotIdGameName ? `${p.riotIdGameName}#${p.riotIdTagline || p.riotIdTagLine || ''}` : clean(p.summonerName),
       character: clean(p.championName), k: p.kills, d: p.deaths, a: p.assists,
-      stats: compact({ cs: (p.totalMinionsKilled || 0) + (p.neutralMinionsKilled || 0), gold: p.goldEarned, dmg: p.totalDamageDealtToChampions, vision: p.visionScore, role: (p.teamPosition || '').toLowerCase() || null }),
+      stats: compact({ cs: (p.totalMinionsKilled || 0) + (p.neutralMinionsKilled || 0), gold: p.goldEarned, dmg: p.totalDamageDealtToChampions, vision: p.visionScore, pinks: p.visionWardsBoughtInGame,
+        role: (p.teamPosition || p.individualPosition || '').toLowerCase().replace('invalid', '') || null }),
     }));
     return { key, label: key === 'blue' ? 'Blue side' : 'Red side', won: tm.win ?? null, score: null, players,
-      objectives: compact({ kills: players.reduce((s, p) => s + (p.k || 0), 0), towers: tm.objectives?.tower?.kills, dragons: tm.objectives?.dragon?.kills, barons: tm.objectives?.baron?.kills }) };
+      objectives: compact({ kills: players.reduce((s, p) => s + (p.k || 0), 0), towers: tm.objectives?.tower?.kills, dragons: tm.objectives?.dragon?.kills, barons: tm.objectives?.baron?.kills,
+        first_tower: tm.objectives?.tower?.first, first_blood: tm.objectives?.champion?.first }) };
   };
   const dur = info.gameDuration > 100000 ? Math.round(info.gameDuration / 1000) : info.gameDuration;
   return { source: 'lol_api', ext_id: o.metadata?.matchId || null, map: "Summoner's Rift", duration: dur || null,
@@ -241,6 +244,16 @@ export async function parseMatch(input, { game, lib } = {}) {
   const r = Array.isArray(o?.rounds) ? r6(o) : null; if (r) return r;
   const rl = rocketLeague(o); if (rl) return rl;
   throw new ImportError(game?.slug ? `unknown:${game.slug}` : 'unknown');
+}
+
+
+/** Détails enregistrés avec la partie : manches, objectifs, et qui a pris la première tourelle (LoL). */
+export function matchDetails(parsed, ours) {
+  const us = parsed.teams[ours], them = parsed.teams.filter((_, i) => i !== ours);
+  const d = { rounds: parsed.rounds || null, objectives: us?.objectives || null };
+  if (us?.objectives?.first_tower === true) d.first_tower = 'us';
+  else if (them.some(x => x.objectives?.first_tower === true)) d.first_tower = 'them';
+  return d;
 }
 
 /** Quels formats proposer pour un jeu (aide affichée dans la fenêtre d'import). */

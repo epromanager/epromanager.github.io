@@ -32,7 +32,7 @@ BEGIN
   EXECUTE 'SET ROLE anon';
 END $$;
 CREATE OR REPLACE FUNCTION pg_temp.reset() RETURNS void LANGUAGE plpgsql AS $$
-BEGIN EXECUTE 'RESET ROLE'; PERFORM set_config('request.jwt.claims', '', false); END $$;
+BEGIN EXECUTE 'RESET ROLE'; PERFORM set_config('request.jwt.claims', '{}', false); END $$;
 
 -- Table de passage des identifiants entre étapes
 CREATE TABLE pg_temp.ids (k text PRIMARY KEY, v text);
@@ -274,7 +274,22 @@ SELECT pg_temp.must_fail(format($$INSERT INTO public.compositions (org_id, team_
 SELECT pg_temp.reset();
 
 -- ── 9. Paywall (activé temporairement) ────────────────────────────
+SELECT pg_temp.ok((SELECT founder AND plan_id = 'organization' FROM public.organizations WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha')),
+  'structure créée pendant la période gratuite : fondatrice, offre Organization');
 UPDATE public.app_settings SET value = jsonb_set(value, '{paywall_enabled}', 'true') WHERE key = 'billing';
+SELECT pg_temp.ok(public.has_feature((SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha'), 'custom_roles'), 'fondatrice : toutes les fonctions même avec paywall');
+UPDATE public.organizations SET plan_id = 'free' WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha');
+SELECT pg_temp.ok((SELECT plan_id = 'organization' FROM public.organizations WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha')), 'fondatrice : l''offre ne peut pas être rétrogradée');
+INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-0000000000ee', 'late@gamma.gg');
+SELECT pg_temp.as_user('00000000-0000-0000-0000-0000000000ee');
+INSERT INTO pg_temp.ids SELECT 'gamma', public.create_organization('Gamma Late', NULL, 'fr')::text;
+SELECT pg_temp.reset();
+SELECT pg_temp.ok((SELECT NOT founder AND plan_id = 'free' FROM public.organizations WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'gamma')), 'structure créée après activation du paiement : offre Free');
+DELETE FROM public.organizations WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'gamma');
+DELETE FROM auth.users WHERE id = '00000000-0000-0000-0000-0000000000ee';
+-- Pour tester les limites, Alpha perd temporairement son statut de fondatrice
+UPDATE public.organizations SET founder = false WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha');
+UPDATE public.organizations SET plan_id = 'free' WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha');
 SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 SELECT pg_temp.must_fail(format($$INSERT INTO public.teams (org_id, game_id, name) SELECT %L, id, 'Team 3' FROM public.games WHERE slug = 'apex-legends'$$,
   (SELECT v FROM pg_temp.ids WHERE k = 'alpha')), 'offre Free : 3e équipe bloquée');
@@ -287,6 +302,7 @@ SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 INSERT INTO public.teams (org_id, game_id, name) SELECT (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha'), id, 'Team 3' FROM public.games WHERE slug = 'apex-legends';
 SELECT pg_temp.ok((SELECT count(*) FROM public.teams) = 3, 'paywall désactivé : pas de limite');
 SELECT pg_temp.reset();
+UPDATE public.organizations SET plan_id = 'organization', founder = true WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha');
 
 -- ── 12. Espaces d'équipe : pools, coaching, notes, invitations par un manager ──
 SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
@@ -576,6 +592,91 @@ SELECT pg_temp.must_fail(format($$SELECT public.vote_idea(%L, false)$$, (SELECT 
 SELECT pg_temp.reset();
 SELECT pg_temp.as_anon();
 SELECT pg_temp.must_fail($$SELECT public.list_ideas()$$, 'visiteur non connecté lit les idées');
+SELECT pg_temp.reset();
+
+-- ── 14. Version 1.1 : messages de la plateforme, panel, pages publiques, résultats, analyse LoL ──
+-- Panel : réservé à l'équipe E-Team Manager
+SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+SELECT pg_temp.must_fail($$SELECT public.staff_orgs()$$, 'propriétaire de structure ouvre le panel plateforme');
+SELECT pg_temp.must_fail($$SELECT public.staff_send_message('message','all',NULL,NULL,'x','y')$$, 'propriétaire envoie un message à tout le monde');
+SELECT pg_temp.must_fail($$SELECT * FROM public.platform_messages$$, 'lecture directe de la table des messages');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_anon();
+SELECT pg_temp.must_fail($$SELECT public.staff_platform_overview()$$, 'visiteur ouvre le panel plateforme');
+SELECT pg_temp.must_fail($$SELECT public.my_platform_messages()$$, 'visiteur lit les messages');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000005');
+SELECT pg_temp.ok(jsonb_array_length(public.staff_orgs()) >= 1, 'panel : liste des structures');
+SELECT pg_temp.ok((public.staff_platform_overview() ->> 'orgs')::int >= 1, 'panel : chiffres clés');
+SELECT pg_temp.ok(jsonb_array_length(public.staff_org_detail((SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha')) -> 'members') >= 4, 'panel : membres d''une structure');
+SELECT pg_temp.must_fail(format($$SELECT public.staff_remove_member(%L, '00000000-0000-0000-0000-00000000000a')$$, (SELECT v FROM pg_temp.ids WHERE k = 'alpha')), 'panel : retirer le propriétaire');
+INSERT INTO pg_temp.ids SELECT 'msg_all', public.staff_send_message('patch_note', 'all', NULL, NULL, 'Version 1.1', '<p>Nouveautés</p>', '1.1.0')::text;
+INSERT INTO pg_temp.ids SELECT 'msg_lol', public.staff_send_message('message', 'team', NULL, (SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol'), 'Bienvenue LoL', '<p>Merci</p>')::text;
+SELECT pg_temp.must_fail($$SELECT public.staff_send_message('patch_note','org',NULL,NULL,'x','y')$$, 'note de version ciblée sans structure');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+SELECT pg_temp.ok(jsonb_array_length(public.my_platform_messages()) = 2, 'P1 (remplaçant LoL) : note de version + message d''équipe');
+SELECT pg_temp.ok((SELECT count(*) FROM public.notifications WHERE kind = 'platform_message') = 2, 'P1 (remplaçant LoL) : deux notifications dans la cloche');
+SELECT public.dismiss_platform_messages(ARRAY[(SELECT v::uuid FROM pg_temp.ids WHERE k = 'msg_all')]);
+SELECT pg_temp.ok(jsonb_array_length(public.my_platform_messages()) = 1, 'note de version fermée : elle ne se rouvre plus');
+SELECT pg_temp.ok((SELECT count(*) FROM public.notifications WHERE kind = 'platform_message' AND read_at IS NULL) = 1, 'notification correspondante lue');
+SELECT pg_temp.ok(public.get_platform_message((SELECT v::uuid FROM pg_temp.ids WHERE k = 'msg_all')) ->> 'title' = 'Version 1.1', 'message déjà lu : relisible depuis la cloche');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
+SELECT pg_temp.ok(jsonb_array_length(public.my_platform_messages()) = 1, 'hors équipe LoL : seulement la note de version');
+SELECT pg_temp.ok(public.get_platform_message((SELECT v::uuid FROM pg_temp.ids WHERE k = 'msg_lol')) IS NULL, 'hors équipe LoL : ne lit pas pas le message de l''équipe LoL');
+SELECT pg_temp.reset();
+
+-- Pages publiques : fermées par défaut, ouvertes par le propriétaire, sans e-mails
+SELECT pg_temp.as_anon();
+SELECT pg_temp.ok(public.public_org('alpha-esport') IS NULL, 'page publique fermée par défaut');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+UPDATE public.organizations SET public_enabled = true;
+SELECT pg_temp.reset();
+SELECT pg_temp.ok(NOT (SELECT public_enabled FROM public.organizations WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha')), 'un joueur ne peut pas ouvrir la page publique');
+SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+UPDATE public.organizations SET public_enabled = true, public_bio = 'Structure test', socials = '{"x":"https://x.com/alpha"}' WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha');
+SELECT pg_temp.must_fail(format($$UPDATE public.organizations SET socials = '{"x":"javascript:alert(1)"}' WHERE id = %L$$, (SELECT v FROM pg_temp.ids WHERE k = 'alpha')), 'lien social non https refusé');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_anon();
+SELECT pg_temp.ok(jsonb_array_length(public.public_org('alpha-esport') -> 'teams') >= 2, 'page publique : équipes visibles');
+SELECT pg_temp.ok(jsonb_array_length(public.public_team('alpha-esport', (SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) -> 'roster') >= 1, 'page d''équipe publique : roster');
+SELECT pg_temp.ok(public.public_team('alpha-esport', (SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol'))::text NOT LIKE '%@alpha.gg%', 'page publique : aucun e-mail');
+SELECT pg_temp.ok(public.public_team('alpha-esport', gen_random_uuid()) IS NULL, 'équipe inconnue invisible');
+SELECT pg_temp.must_fail($$SELECT count(*) FROM public.teams WHERE public_hidden = false$$, 'visiteur lit la table des équipes');
+SELECT pg_temp.reset();
+
+-- Rappel de saisie du résultat après un scrim terminé
+WITH e AS (
+  INSERT INTO public.events (org_id, category_id, title, starts_at, ends_at)
+  SELECT (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha'), c.id, 'Scrim vs Test', now() - interval '3 hours', now() - interval '30 minutes'
+  FROM public.event_categories c WHERE c.org_id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha') AND c.name = 'Scrim' RETURNING id)
+INSERT INTO public.event_teams (event_id, team_id) SELECT id, (SELECT v::uuid FROM pg_temp.ids WHERE k = 'valo') FROM e;
+SELECT pg_temp.ok(public.results_due_notify() = 1, 'scrim terminé sans résultat détecté');
+SELECT pg_temp.ok(public.results_due_notify() = 0, 'rappel envoyé une seule fois');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM public.notifications WHERE kind = 'result_due' AND user_id = '00000000-0000-0000-0000-00000000000c'), 'le coach reçoit « rentrer le résultat »');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.notifications WHERE kind = 'result_due' AND user_id = '00000000-0000-0000-0000-000000000001'), 'le joueur ne reçoit pas le rappel');
+SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+SELECT pg_temp.must_fail($$SELECT public.results_due_notify()$$, 'un membre déclenche le rappel à la main');
+SELECT pg_temp.reset();
+
+-- Analyse LoL
+WITH m AS (
+  INSERT INTO public.matches (org_id, team_id, opponent, played_at, score_us, score_them, duration, source, details)
+  VALUES ((SELECT v::uuid FROM pg_temp.ids WHERE k = 'alpha'), (SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol'), 'Test', now(), 1, 0, 1800, 'lol_api', '{"first_tower":"us"}')
+  RETURNING id, org_id, team_id)
+INSERT INTO public.match_players (match_id, org_id, team_id, side, name, kills, deaths, assists, stats)
+SELECT m.id, m.org_id, m.team_id, 'us', r.n, r.k, r.d, r.a, jsonb_build_object('gold', r.g, 'dmg', r.dm, 'cs', r.cs, 'vision', r.v, 'role', r.role, 'pinks', r.p)
+FROM m, (VALUES ('T', 'TOP', 3, 2, 4, 12000, 20000, 250, 20, 1), ('J', 'JUNGLE', 4, 1, 8, 11000, 15000, 180, 40, 4), ('M', 'MIDDLE', 6, 2, 5, 13000, 26000, 270, 25, 2),
+             ('A', 'BOTTOM', 7, 1, 4, 14000, 28000, 300, 18, 1), ('S', 'UTILITY', 0, 3, 15, 7000, 8000, 40, 80, 8)) r(n, role, k, d, a, g, dm, cs, v, p);
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+SELECT pg_temp.ok((public.team_lol_analysis((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) ->> 'gold_per_min')::int = 1900, 'analyse LoL : or par minute');
+SELECT pg_temp.ok((public.team_lol_analysis((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) ->> 'first_tower_pct')::int = 100, 'analyse LoL : première tourelle');
+SELECT pg_temp.ok((public.team_lol_analysis((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) #>> '{roles,support,kp_pct}')::numeric = 75, 'analyse LoL : participation aux kills du support');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
+SELECT pg_temp.ok((public.team_lol_analysis((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) ->> 'games')::int = 0, 'analyse LoL : rien pour une autre structure');
 SELECT pg_temp.reset();
 
 -- ── 11. Double authentification ───────────────────────────────────

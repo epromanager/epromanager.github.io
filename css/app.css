@@ -1985,3 +1985,61 @@ textarea[data-rich="doc"] + .rte .rte__body { min-height: 420px; padding: 22px 2
 .btn--discord { background: #5865F2; color: #fff; border-color: transparent; }
 .btn--discord svg { width: 20px; height: 20px; }
 @media (hover: hover) and (pointer: fine) { .btn--discord:hover { background: #4752C4; color: #fff; } }
+
+/* ── Messages de l'équipe E-Team Manager (notes de version, annonces) ── */
+.notif__ic--platform { color: var(--accent); background: var(--accent-soft); }
+.notif__ic--result { color: #7EE2A8; background: rgb(34 197 94 / .12); }
+.pmsg__head { display: flex; gap: 14px; align-items: flex-start; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.pmsg__ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--accent); background: var(--accent-soft); }
+.pmsg__ic svg { width: 20px; height: 20px; }
+.pmsg__from { margin: 0; font-size: .8125rem; color: var(--text-2); }
+.pmsg__title { margin: 2px 0 0; font-family: var(--display); font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: var(--text); }
+.pmsg__date { margin: 2px 0 0; font-size: .75rem; color: var(--text-3); }
+.pmsg__body { max-height: min(56vh, 520px); overflow: auto; padding-right: 4px; }
+.pmsg__body h2 { font-size: 1rem; margin: 18px 0 6px; }
+.pmsg__body h2:first-child { margin-top: 0; }
+.pmsg__body li + li { margin-top: 4px; }
+.callout { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--accent-line); border-radius: var(--r); background: var(--accent-soft); color: var(--text); font-size: .875rem; }
+.callout svg { flex: none; width: 18px; height: 18px; color: var(--accent); margin-top: 1px; }
+
+/* ── Analyse League of Legends ── */
+.lol { margin-bottom: 16px; }
+.lol-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.lol-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); }
+.lol-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-family: var(--display); font-size: 1.125rem; font-weight: 700; letter-spacing: .01em; }
+.lol-card h3 svg { width: 16px; height: 16px; color: var(--accent); }
+.lol-card dl { margin: 0; display: grid; gap: 6px; }
+.lol-card dl div { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; }
+.lol-card dt { color: var(--text-2); }
+.lol-card dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.radars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; }
+.radar { margin: 0; text-align: center; }
+.radar svg { width: 100%; max-width: 300px; height: auto; }
+.radar figcaption { margin-top: 2px; font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.radar__grid { fill: none; stroke: var(--line-2); stroke-width: 1; }
+.radar__axis { stroke: var(--line); stroke-width: 1; }
+.radar__shape { fill: rgb(var(--accent-rgb) / .22); stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+.radar__dot { fill: var(--accent); }
+.radar text { font-size: 12px; fill: var(--text-2); }
+.radar__role { font-weight: 600; fill: var(--text); }
+.radar__val { font-variant-numeric: tabular-nums; }
+
+/* ── Pages « bientôt » (recherche de scrims / de joueurs) ── */
+.nav-soon { margin-left: auto; padding: 1px 6px; border-radius: 999px; font-size: .6875rem; font-weight: 600; color: var(--text-2); background: var(--panel-3); }
+.soon { max-width: 640px; margin: 8px auto 0; padding: 32px 28px; text-align: center; border: 1px solid var(--line); border-radius: var(--r-l); background: radial-gradient(120% 80% at 50% 0%, rgb(var(--accent-rgb) / .09), transparent 60%), var(--panel); }
+.soon__mark { display: inline-grid; margin-bottom: 12px; }
+.soon__badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.soon__badge svg { width: 14px; height: 14px; }
+.soon h2 { margin: 14px 0 8px; font-family: var(--display); font-size: 1.875rem; line-height: 1.1; }
+.soon__lead { margin: 0 auto 18px; max-width: 52ch; color: var(--text-2); }
+.soon__list { list-style: none; margin: 0 auto 18px; padding: 0; max-width: 440px; text-align: left; display: grid; gap: 8px; }
+.soon__list li { display: flex; gap: 10px; align-items: flex-start; font-size: .9375rem; }
+.soon__list svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--ok); }
+.pub-link { display: flex; gap: 8px; flex-wrap: wrap; }
+.pub-link .input { flex: 1 1 260px; min-width: 0; font-size: .8125rem; }
+fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.field legend { padding: 0; margin-bottom: 8px; font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.imp-fetch { margin-bottom: 14px; }
+.imp-fetch .row .input { flex: 1 1 200px; min-width: 0; }
+.imp-recent { margin-top: 10px; max-height: 260px; overflow: auto; }
+.imp-or { margin: 12px 0 0; text-align: center; }

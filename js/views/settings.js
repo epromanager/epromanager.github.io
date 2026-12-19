@@ -37,6 +37,9 @@ export async function render(el) {
             <div class="row"><span class="spacer"></span><button class="btn btn--primary" type="submit">${esc(t('common.save'))}</button></div>
           </form></section>
 
+        <section class="panel" id="pubPanel"><div class="panel__head"><h2>${esc(t('public.settings.title'))}</h2></div>
+          <div class="panel__body">${loading()}</div></section>
+
         <section class="panel"><div class="panel__head"><h2>${esc(t('settings.security'))}</h2></div>
           <div class="panel__body stack">
             <label class="check"><input type="checkbox" id="reqMfa"${org.require_mfa ? ' checked' : ''}${state.ctx.mfa?.aal2 ? '' : ' disabled'}>${esc(t('settings.require_mfa'))}</label>
@@ -76,6 +79,63 @@ export async function render(el) {
   el.querySelector('#addCat')?.addEventListener('click', () => catForm(null, () => render(el)));
   el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => catForm(cats.find(c => c.id === b.dataset.cat), () => render(el))));
   el.querySelector('#delOrg')?.addEventListener('click', () => deleteOrg(org));
+  publicPanel(el.querySelector('#pubPanel'), org).catch(toastError);
+}
+
+const SOCIALS = ['website', 'x', 'twitch', 'youtube', 'discord', 'instagram', 'tiktok', 'liquipedia'];
+/** Adresse publique de la structure (ou d'une de ses équipes), partageable. */
+export const publicUrl = (slug, teamId) => {
+  const u = new URL('../p/', location.href.split('#')[0]);
+  u.searchParams.set('o', slug);
+  if (teamId) u.searchParams.set('t', teamId);
+  return u.href;
+};
+
+async function publicPanel(box, org) {
+  const [row] = await q(sb.from('organizations').select('public_enabled, public_bio, socials').eq('id', org.id).limit(1));
+  const teams = await q(sb.from('teams').select('id, name, public_hidden, archived_at').eq('org_id', org.id).is('archived_at', null).order('sort'));
+  const url = publicUrl(org.slug);
+  const so = row?.socials || {};
+  box.innerHTML = `<div class="panel__head"><h2>${esc(t('public.settings.title'))}</h2></div>
+    <form class="panel__body form" id="pubForm" novalidate>
+      <p class="faint small">${esc(t('public.settings.help'))}</p>
+      <label class="check"><input type="checkbox" name="public_enabled"${row?.public_enabled ? ' checked' : ''}>${esc(t('public.settings.enable'))}</label>
+      <div class="pub-link"${row?.public_enabled ? '' : ' hidden'}>
+        <input class="input" readonly value="${esc(url)}" aria-label="${esc(t('public.settings.link'))}">
+        <button type="button" class="btn" id="pubCopy">${icon('copy')}${esc(t('common.copy'))}</button>
+        <a class="btn btn--ghost" href="${esc(url)}" target="_blank" rel="noopener">${icon('external')}${esc(t('public.settings.open'))}</a>
+      </div>
+      <label class="field"><span>${esc(t('public.settings.bio'))}</span><textarea name="public_bio" maxlength="600" rows="3" placeholder="${esc(t('public.settings.bio_ph'))}">${esc(row?.public_bio || '')}</textarea></label>
+      <fieldset class="field"><legend>${esc(t('public.settings.socials'))}</legend>
+        <div class="form__row">${SOCIALS.map(k => `<label class="field"><span>${esc(t(`public.social.${k}`))}</span>
+          <input type="url" name="s_${k}" maxlength="200" placeholder="https://" value="${esc(so[k] || '')}"></label>`).join('')}</div></fieldset>
+      ${teams.length ? `<fieldset class="field"><legend>${esc(t('public.settings.teams'))}</legend>
+        <div class="stack" style="gap:6px">${teams.map(x => `<label class="check"><input type="checkbox" data-team="${esc(x.id)}"${x.public_hidden ? '' : ' checked'}>${esc(x.name)}</label>`).join('')}</div></fieldset>` : ''}
+      <div class="row"><span class="spacer"></span><button class="btn btn--primary" type="submit">${esc(t('common.save'))}</button></div>
+    </form>`;
+  const form = box.querySelector('#pubForm');
+  form.public_enabled.addEventListener('change', () => { box.querySelector('.pub-link').hidden = !form.public_enabled.checked; });
+  box.querySelector('#pubCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); toast(t('common.copied')); } catch { /* ignore */ } });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const socials = {};
+    for (const k of SOCIALS) {
+      const v = form[`s_${k}`].value.trim();
+      if (!v) continue;
+      if (!/^https:\/\/\S{4,200}$/i.test(v)) { form[`s_${k}`].focus(); return toast(t('public.settings.bad_link'), 'error'); }
+      socials[k] = v;
+    }
+    busy(form.querySelector('[type=submit]'), async () => {
+      try {
+        await q(sb.from('organizations').update({ public_enabled: form.public_enabled.checked, public_bio: form.public_bio.value.trim() || null, socials }).eq('id', org.id));
+        for (const cb of form.querySelectorAll('[data-team]')) {
+          const tm = teams.find(x => x.id === cb.dataset.team);
+          if (tm.public_hidden === cb.checked) await q(sb.from('teams').update({ public_hidden: !cb.checked }).eq('id', tm.id));
+        }
+        toast(t('common.saved'));
+      } catch (err) { toastError(err); }
+    });
+  });
 }
 
 function catForm(c, onDone) {

@@ -73,7 +73,9 @@
    "roster": "Roster",
    "manage": "Team management",
    "tasks": "Tasks",
-   "docs": "Documents"
+   "docs": "Documents",
+   "scrims": "Find a scrim",
+   "players": "Find a player"
   },
   "skip": "Skip to content",
   "menu_short": "Menu",
@@ -96,7 +98,8 @@
    "work": "Workspace",
    "people": "People",
    "org": "Organization",
-   "config": "Settings"
+   "config": "Settings",
+   "find": "Find"
   }
  },
  "auth": {
@@ -635,7 +638,10 @@
   },
   "avg_kills": "{n} kills avg",
   "lobby": "Lobby / tournament",
-  "lobby_ph": "e.g. ALGS scrims lobby A"
+  "lobby_ph": "e.g. ALGS scrims lobby A",
+  "result_title": "Enter the result",
+  "result_for": "Result for “{title}”. Enter the score, or import the game to fill in the stats.",
+  "result_done": "The result of this scrim is already saved."
  },
  "teams": {
   "title": "Teams",
@@ -1419,7 +1425,8 @@
    "score": "Score",
    "saves": "Saves",
    "shots": "Shots",
-   "goals": "Goals"
+   "goals": "Goals",
+   "pinks": "Wards"
   },
   "src": {
    "manual": "Manual entry",
@@ -1449,6 +1456,26 @@
    "empty": "No players found in this file.",
    "unknown": "Format not recognised for {game}. Check the list of accepted formats.",
    "already": "This game was already imported."
+  },
+  "fetch": {
+   "label_lol": "Match ID (Riot API)",
+   "label_valo": "Match ID (HenrikDev)",
+   "get": "Fetch",
+   "recent": "Team's latest games",
+   "pick": "Import",
+   "custom": "Custom game",
+   "none": "No recent game found for the players' game accounts.",
+   "or": "or import a file",
+   "err": {
+    "not_configured": "Import by ID isn't enabled on the platform yet: import the game file instead.",
+    "bad_id": "Invalid ID. Example: EUW1_7012345678.",
+    "not_found": "Game not found.",
+    "no_accounts": "No player on the team has linked a game account (My account → Game accounts).",
+    "rate_limited": "Too many API requests, try again in a minute.",
+    "bad_key": "The platform's API key has expired. Import the file in the meantime.",
+    "forbidden": "You can't manage this team's matches.",
+    "api_error": "Can't fetch the game right now."
+   }
   }
  },
  "integrations": {
@@ -1574,7 +1601,10 @@
    "ticket_update": "New reply on request #{number}: {subject}",
    "ticket_reply": "Support replied to your request #{number}",
    "ticket_status": "Your request #{number} is now \"{status}\"",
-   "idea_status": "Idea \"{title}\": {status}"
+   "idea_status": "Idea \"{title}\": {status}",
+   "platform_message": "Message from the E-Team Manager team: {title}",
+   "patch_note": "Version {version} is out: see what's new",
+   "result_due": "{title} is over: enter the result for {team}"
   }
  },
  "account": {
@@ -1882,5 +1912,96 @@
   "discord_accept": "By continuing with Discord, you confirm you are at least 13 (with a parent's consent if under 15) and accept the {terms} and the {privacy}.",
   "terms_title": "Terms of use",
   "privacy_title": "Privacy"
+ },
+ "announce": {
+  "patch_title": "What's new in version {version}",
+  "from": "The E-Team Manager team",
+  "for": "for {name}",
+  "more": "{n} more message(s)",
+  "next": "Next",
+  "got_it": "Got it"
+ },
+ "lol": {
+  "title": "Team analysis",
+  "empty": "Import games (.rofl replay or Riot API JSON) to see economy, aggression, vision and the split by role.",
+  "games": "{n} games · {w} W – {l} L · {m} min on average",
+  "economy": "Economy",
+  "aggression": "Aggression",
+  "vision": "Vision",
+  "gold_min": "Gold per minute",
+  "cs_min": "CS per minute",
+  "first_tower": "First turret",
+  "dmg_min": "Damage per minute",
+  "kills": "Kills per game",
+  "deaths": "Deaths per game",
+  "assists": "Assists per game",
+  "vision_score": "Vision score",
+  "vision_min": "Vision per minute",
+  "by_role": "Split by role",
+  "no_roles": "Player roles are missing from the imported games: the split by role appears with .rofl replays or Riot API JSON.",
+  "radar": {
+   "gold_pct": "Gold share (%)",
+   "dmg_pct": "Damage share (%)",
+   "kp_pct": "Kill participation (%)",
+   "pinks": "Control wards bought"
+  },
+  "role": {
+   "top": "Top",
+   "jungle": "Jungle",
+   "mid": "Mid",
+   "adc": "ADC",
+   "support": "Support"
+  }
+ },
+ "finder": {
+  "soon": "In development",
+  "soon_short": "Soon",
+  "notify": "You'll get a notification in the bell as soon as it opens.",
+  "scrims": {
+   "subtitle": "{game} opponents at your level, when you're available.",
+   "title": "The {game} scrim finder is coming",
+   "lead": "Post your slots, find {game} teams at your level and book a scrim in a few clicks, without going through ten Discord servers.",
+   "perk": {
+    "level": "{game} teams only, filtered by level and region",
+    "slots": "Your free slots suggested from the team's availability",
+    "planning": "An accepted scrim goes into the planning and calls up the players",
+    "results": "Results and stats linked to the scrim once played"
+   }
+  },
+  "players": {
+   "subtitle": "{game} players looking for a team.",
+   "title": "{game} recruiting is coming",
+   "lead": "Post an open role on the team and browse available {game} players, with their role, rank and availability.",
+   "perk": {
+    "roles": "Search by role: you're missing a jungler, a support, an IGL…",
+    "rank": "Ranks read from linked game accounts",
+    "trial": "Invite to a trial period in one click",
+    "roster": "The chosen player joins the roster with their role"
+   }
+  }
+ },
+ "public": {
+  "settings": {
+   "title": "Public page",
+   "help": "A showcase to share: your teams, their rosters (in-game names and roles) and their results. No email address or private data appears on it.",
+   "enable": "Publish the organization's page",
+   "link": "Public page link",
+   "open": "View page",
+   "bio": "About",
+   "bio_ph": "Who you are, your goals, your titles…",
+   "socials": "Socials and links",
+   "teams": "Teams shown",
+   "bad_link": "Links must start with https://"
+  },
+  "social": {
+   "website": "Website",
+   "x": "X (Twitter)",
+   "twitch": "Twitch",
+   "youtube": "YouTube",
+   "discord": "Discord invite",
+   "instagram": "Instagram",
+   "tiktok": "TikTok",
+   "liquipedia": "Liquipedia"
+  }
  }
 }

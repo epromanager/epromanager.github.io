@@ -2,10 +2,11 @@
 // assiduité. Battle royale (Apex) : placement et éliminations au lieu d'un score.
 import { sb, q, rpc } from '../core/api.js';
 import { t, fmt } from '../core/i18n.js';
-import { state, teamById, can, directory, person, feature } from '../core/store.js';
+import { state, teamById, can, directory, person, feature, categories } from '../core/store.js';
 import { esc, icon, avatar, safeUrl, openModal, closeModal, confirmDialog, busy, formData, toast, toastError, loading, emptyState, lockBadge, toLocalInput, fromLocalInput } from '../core/ui.js';
 import { matchSides, isBattleRoyale, sideLabel, characters, charTile } from '../core/game.js';
 import { importMatch, matchDetail, colsFor, statLabel } from './match-import.js';
+import { lolAnalysis } from './lol-analysis.js';
 
 const KINDS = ['scrim', 'official', 'tournament', 'training'];
 export const resultOf = mt => (mt.score_us == null || mt.score_them == null ? null : mt.score_us > mt.score_them ? 'w' : mt.score_us < mt.score_them ? 'l' : 'd');
@@ -35,13 +36,14 @@ export async function render(el, r) {
     const since = days ? new Date(Date.now() - days * 864e5) : null;
     let mq = sb.from('matches').select('*').eq('team_id', team.id).order('played_at', { ascending: false }).limit(300);
     if (since) mq = mq.gte('played_at', since.toISOString());
-    const [list, stats, comps, pstats, lib, rel] = await Promise.all([
+    const [list, stats, comps, pstats, lib, rel, lol] = await Promise.all([
       q(mq),
       rpc('team_stats', { p_team: team.id, ...(since ? { p_since: since.toISOString() } : { p_since: '2000-01-01T00:00:00Z' }) }),
       q(sb.from('compositions').select('id, name').eq('team_id', team.id)),
       rpc('player_match_stats', { p_team: team.id, p_since: since ? since.toISOString() : '2000-01-01T00:00:00Z' }).catch(() => []),
       g.has_characters ? characters(g).catch(() => null) : null,
       rpc('team_reliability', { p_team: team.id, p_days: days || 365 }).catch(() => []),
+      g.slug === 'league-of-legends' ? rpc('team_lol_analysis', { p_team: team.id, p_since: since ? since.toISOString() : '2000-01-01T00:00:00Z' }).catch(() => null) : null,
     ]);
     const cols = colsFor(g, pstats || []);
     const pRows = (pstats || []).map(x => ({ ...x, who: person(x.user_id) })).filter(x => x.who);
@@ -86,6 +88,7 @@ export async function render(el, r) {
           <div><b class="result--l">${losses}</b><span>${esc(t('team.stats.losses'))}</span></div>
           <div><b>${scored.length ? fmt.percent(wins / scored.length) : '—'}</b><span>${esc(t('team.stats.winrate'))}</span></div>`}
         </div>
+        ${g.slug === 'league-of-legends' ? lolAnalysis(lol) : ''}
         ${pRows.length ? `<section class="panel" style="margin-bottom:16px"><div class="panel__head"><h2>${esc(t('import.player_stats'))}</h2><span class="faint small">${esc(t('import.player_stats_help'))}</span></div>
           <div class="table-wrap"><table class="table"><thead><tr><th>${esc(t('matches.player'))}</th><th class="num">${esc(t('matches.games'))}</th><th class="num">${esc(t('team.stats.winrate'))}</th>
             <th class="num">K / D / A</th><th class="num">KDA</th>${cols.map(c => `<th class="num">${esc(statLabel(c))}</th>`).join('')}${g.has_characters ? `<th>${esc(t('import.most_played'))}</th>` : ''}</tr></thead>
@@ -120,6 +123,13 @@ export async function render(el, r) {
     el.querySelector('#newM')?.addEventListener('click', () => open(null));
     el.querySelector('#newM2')?.addEventListener('click', () => open(null));
     el.querySelector('#impM')?.addEventListener('click', () => importMatch(team, comps, draw));
+    // Arrivée depuis la notification « rentrez le résultat » : formulaire prérempli avec le scrim
+    const evId = r.query?.get('result');
+    if (evId && manage && !resultOpened) {
+      resultOpened = true;
+      history.replaceState(null, '', location.hash.split('?')[0]);
+      openResultFor(evId).catch(toastError);
+    }
     el.querySelectorAll('#mList > li').forEach(li => li.addEventListener('click', e => {
       if (e.target.closest('a')) return;
       const mt = list.find(x => x.id === li.dataset.id);
@@ -127,21 +137,35 @@ export async function render(el, r) {
       else if (manage) open(mt); else matchDetail(team, mt);
     }));
   }
+  let resultOpened = false;
+  async function openResultFor(evId) {
+    const [ev] = await q(sb.from('events').select('id, title, starts_at, ends_at, category_id').eq('id', evId).limit(1));
+    if (!ev) return;
+    const cats = ev.category_id ? await categories() : [];
+    const [already] = await q(sb.from('matches').select('id').eq('team_id', team.id).eq('event_id', ev.id).limit(1));
+    if (already) return toast(t('matches.result_done'));
+    const comps = await q(sb.from('compositions').select('id, name').eq('team_id', team.id));
+    const cat = cats.find(c => c.id === ev.category_id)?.name || '';
+    const kind = /match|official|officiel/i.test(cat) ? 'official' : /tournoi|tournament/i.test(cat) ? 'tournament' : 'scrim';
+    const opp = (ev.title.match(/(?:\bvs\.?|\bcontre|\bversus|\bagainst)\s+(.+)$/i)?.[1] || ev.title).trim().slice(0, 60);
+    matchForm(team, null, comps, draw, { event_id: ev.id, opponent: opp, played_at: ev.starts_at, kind, title: ev.title });
+  }
   await draw();
 }
 
-function matchForm(team, mt, comps, onDone) {
+function matchForm(team, mt, comps, onDone, prefill = null) {
   const g = team.game, br = isBattleRoyale(g), sides = matchSides(g);
   const m = openModal({
-    title: mt ? (br ? (mt.competition || mt.opponent) : t('team.vs', { opponent: mt.opponent })) : t('matches.new'), wide: true,
+    title: mt ? (br ? (mt.competition || mt.opponent) : t('team.vs', { opponent: mt.opponent })) : prefill ? t('matches.result_title') : t('matches.new'), wide: true,
     body: `<form class="form" id="mtForm" novalidate>
+      ${prefill ? `<p class="callout">${icon('trophy')}<span>${esc(t('matches.result_for', { title: prefill.title }))}</span></p>` : ''}
       <div class="form__row">
-        <label class="field"><span>${esc(t(br ? 'matches.lobby' : 'matches.opponent'))}</span><input name="opponent" required maxlength="60" value="${esc(mt?.opponent || '')}" placeholder="${esc(br ? t('matches.lobby_ph') : '')}" autofocus></label>
+        <label class="field"><span>${esc(t(br ? 'matches.lobby' : 'matches.opponent'))}</span><input name="opponent" required maxlength="60" value="${esc(mt?.opponent || prefill?.opponent || '')}" placeholder="${esc(br ? t('matches.lobby_ph') : '')}" autofocus></label>
         <label class="field"><span>${esc(t('matches.kind_label'))}</span><select name="kind">${KINDS.map(k =>
-          `<option value="${k}"${(mt?.kind || 'scrim') === k ? ' selected' : ''}>${esc(t(`matches.kind.${k}`))}</option>`).join('')}</select></label>
+          `<option value="${k}"${(mt?.kind || prefill?.kind || 'scrim') === k ? ' selected' : ''}>${esc(t(`matches.kind.${k}`))}</option>`).join('')}</select></label>
       </div>
       <div class="form__row--3 form__row">
-        <label class="field"><span>${esc(t('matches.date'))}</span><input type="datetime-local" name="played_at" required value="${toLocalInput(mt?.played_at || new Date())}"></label>
+        <label class="field"><span>${esc(t('matches.date'))}</span><input type="datetime-local" name="played_at" required value="${toLocalInput(mt?.played_at || prefill?.played_at || new Date())}"></label>
         ${br ? `
           <label class="field"><span>${esc(t('matches.placement'))}</span><input type="number" name="placement" min="1" max="100" value="${mt?.placement ?? ''}"></label>
           <label class="field"><span>${esc(t('matches.kills'))}</span><input type="number" name="kills" min="0" max="999" value="${mt?.kills ?? ''}"></label>` : `
@@ -160,10 +184,11 @@ function matchForm(team, mt, comps, onDone) {
       </div>
       <label class="field"><span>${esc(t('matches.notes'))}</span><textarea name="notes" data-rich="compact" maxlength="12000">${esc(mt?.notes || '')}</textarea></label>
     </form>`,
-    footer: `${mt ? `<button class="btn btn--danger" data-del aria-label="${esc(t('common.delete'))}">${icon('trash')}</button><span class="spacer"></span>` : ''}
+    footer: `${prefill ? `<button class="btn" data-imp>${icon('upload')}${esc(t('import.button'))}</button><span class="spacer"></span>` : ''}${mt ? `<button class="btn btn--danger" data-del aria-label="${esc(t('common.delete'))}">${icon('trash')}</button><span class="spacer"></span>` : ''}
       <button class="btn btn--ghost" data-close>${esc(t('common.cancel'))}</button>
       <button class="btn btn--primary" data-ok>${esc(t('common.save'))}</button>`,
   });
+  m.querySelector('[data-imp]')?.addEventListener('click', () => { closeModal(); importMatch(team, comps, onDone, prefill); });
   const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
   m.querySelector('[data-ok]').addEventListener('click', e => {
     const form = m.querySelector('#mtForm'); if (!form.reportValidity()) return;
@@ -173,7 +198,7 @@ function matchForm(team, mt, comps, onDone) {
     busy(e.currentTarget, async () => {
       try {
         if (mt) await q(sb.from('matches').update(row).eq('id', mt.id));
-        else await q(sb.from('matches').insert({ ...row, org_id: state.ctx.org.id, team_id: team.id }));
+        else await q(sb.from('matches').insert({ ...row, org_id: state.ctx.org.id, team_id: team.id, ...(prefill?.event_id ? { event_id: prefill.event_id } : {}) }));
         closeModal(); toast(t('common.saved')); onDone();
       } catch (err) { toastError(err); }
     });
