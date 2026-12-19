@@ -200,7 +200,8 @@ export async function render(el, r) {
       title: t('scrims.thread_title', { team: other.name }), wide: true,
       body: `<div class="sf-thread">
         <aside class="sf-thread__side">${teamHead(other)}<div class="sf-mine__slot"><strong>${esc(fmt.date(d.post.starts_at))}</strong>${slotLine(d.post)}</div>
-          <span class="pill pill--${esc(d.request.status)}">${esc(t(`scrims.status.${d.request.status}`))}</span>${roster(other)}</aside>
+          <span class="pill pill--${esc(d.request.status)}">${esc(t(`scrims.status.${d.request.status}`))}</span>
+          <details class="sf-details"><summary>${icon('users')}${esc(t('scrims.see_roster', { n: (other.roster || []).filter(x => x.team_role !== 'coach').length }))}</summary>${roster(other)}</details></aside>
         <div class="sf-thread__main">
           <ol class="sf-msgs" id="sfMsgs">${d.messages.map(x => `<li class="${x.mine ? 'mine' : ''}"><span>${esc(x.body)}</span><small>${esc(x.author)} · ${esc(fmt.relative(x.created_at))}</small></li>`).join('') || `<li class="sf-msgs__empty faint small">${esc(t('scrims.no_messages'))}</li>`}</ol>
           ${manage ? `<form class="sf-send" id="sfSend"><textarea class="input" name="body" rows="2" maxlength="1000" required placeholder="${esc(t('scrims.write'))}"></textarea><button class="btn btn--primary">${icon('send')}<span class="sr-only">${esc(t('scrims.send'))}</span></button></form>` : ''}

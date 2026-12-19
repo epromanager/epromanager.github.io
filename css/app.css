@@ -2046,7 +2046,7 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; font-size: .8125rem; fon
 .sf-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .sf-filters .field { min-width: 150px; }
 .sf-list { display: grid; gap: 12px; }
-.sf-card { border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: var(--r-l); background: var(--panel); padding: 14px 16px; display: grid; gap: 10px; }
+.sf-card { border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); border-radius: var(--r-l); background: var(--panel); padding: 14px 16px; display: grid; gap: 10px; }
 .sf-card--mine { background: linear-gradient(90deg, var(--accent-soft), var(--panel) 40%); }
 .sf-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; align-items: center; }
 .sf-card__slot, .sf-mine__slot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -2128,3 +2128,23 @@ button.hcard { font: inherit; text-align: left; cursor: pointer; color: inherit;
 @media (min-width: 900px) { .modal-back--tour { padding-left: calc(var(--side-w) + 16px); } }
 .tour-hi { position: relative; z-index: 1001; outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r); box-shadow: 0 0 0 6px rgb(var(--accent-rgb) / .18); background: var(--panel-2); }
 .sf-rank { display: inline-flex; align-items: center; gap: 4px; } .sf-rank .rank-ic { width: 16px; height: 16px; }
+
+.sf-thread__side .pill { justify-self: start; }
+@media (max-width: 600px) {
+  .sf-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sf-filters .field { min-width: 0; }
+  .sf-card { padding: 12px; }
+  .sf-card__foot .btn--primary { flex: 1; justify-content: center; }
+  .radars { display: none; }
+  .role-table { display: table; }
+  .guide__dots { display: none; }
+  .dsc-row { flex-wrap: wrap; }
+  .dsc-row .btn { width: 100%; justify-content: center; }
+}
+.pub-socials fieldset { margin-top: 10px; }
+.role-table { display: none; width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.role-table th, .role-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+.role-table th:first-child, .role-table td:first-child { text-align: left; }
+.role-table thead th { font-size: .75rem; font-weight: 600; color: var(--text-3); }
+.role-table td:first-child { font-weight: 600; }
+@media (max-width: 600px) { .role-table { display: table; } }

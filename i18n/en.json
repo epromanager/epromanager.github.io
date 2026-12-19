@@ -1972,6 +1972,13 @@
    "mid": "Mid",
    "adc": "ADC",
    "support": "Support"
+  },
+  "role_col": "Role",
+  "short": {
+   "gold_pct": "Gold",
+   "dmg_pct": "Damage",
+   "kp_pct": "Kill part.",
+   "pinks": "Wards"
   }
  },
  "public": {

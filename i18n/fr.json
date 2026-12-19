@@ -1972,6 +1972,13 @@
    "mid": "Mid",
    "adc": "ADC",
    "support": "Support"
+  },
+  "role_col": "Poste",
+  "short": {
+   "gold_pct": "Or",
+   "dmg_pct": "Dégâts",
+   "kp_pct": "Part. kills",
+   "pinks": "Balises"
   }
  },
  "public": {

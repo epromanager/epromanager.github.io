@@ -106,9 +106,10 @@ async function publicPanel(box, org) {
         <a class="btn btn--ghost" href="${esc(url)}" target="_blank" rel="noopener">${icon('external')}${esc(t('public.settings.open'))}</a>
       </div>
       <label class="field"><span>${esc(t('public.settings.bio'))}</span><textarea name="public_bio" maxlength="600" rows="3" placeholder="${esc(t('public.settings.bio_ph'))}">${esc(row?.public_bio || '')}</textarea></label>
-      <fieldset class="field"><legend>${esc(t('public.settings.socials'))}</legend>
+      <details class="sf-details pub-socials"${Object.keys(so).length ? '' : ''}><summary>${icon('link')}${esc(t('public.settings.socials'))}${Object.keys(so).length ? ` (${Object.keys(so).length})` : ''}</summary>
+      <fieldset class="field"><legend class="sr-only">${esc(t('public.settings.socials'))}</legend>
         <div class="form__row">${SOCIALS.map(k => `<label class="field"><span>${esc(t(`public.social.${k}`))}</span>
-          <input type="url" name="s_${k}" maxlength="200" placeholder="https://" value="${esc(so[k] || '')}"></label>`).join('')}</div></fieldset>
+          <input type="url" name="s_${k}" maxlength="200" placeholder="https://" value="${esc(so[k] || '')}"></label>`).join('')}</div></fieldset></details>
       ${teams.length ? `<fieldset class="field"><legend>${esc(t('public.settings.teams'))}</legend>
         <div class="stack" style="gap:6px">${teams.map(x => `<label class="check"><input type="checkbox" data-team="${esc(x.id)}"${x.public_hidden ? '' : ' checked'}>${esc(x.name)}</label>`).join('')}</div></fieldset>` : ''}
       <div class="row"><span class="spacer"></span><button class="btn btn--primary" type="submit">${esc(t('common.save'))}</button></div>
@@ -122,7 +123,7 @@ async function publicPanel(box, org) {
     for (const k of SOCIALS) {
       const v = form[`s_${k}`].value.trim();
       if (!v) continue;
-      if (!/^https:\/\/\S{4,200}$/i.test(v)) { form[`s_${k}`].focus(); return toast(t('public.settings.bad_link'), 'error'); }
+      if (!/^https:\/\/\S{4,200}$/i.test(v)) { form.querySelector('.pub-socials').open = true; form[`s_${k}`].focus(); return toast(t('public.settings.bad_link'), 'error'); }
       socials[k] = v;
     }
     busy(form.querySelector('[type=submit]'), async () => {

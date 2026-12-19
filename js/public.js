@@ -100,8 +100,8 @@ function orgPage(o) {
       <div class="hero__in">
         ${mark(o, 'hero__logo', 112)}
         <div class="hero__txt">
-          ${o.tag ? `<p class="hero__tag">${esc(o.tag)}</p>` : ''}
           <h1>${esc(o.name)}</h1>
+          ${o.tag ? `<p class="hero__tag">${esc(o.tag)}</p>` : ''}
           ${o.bio || o.description ? `<p class="hero__bio">${esc(o.bio || o.description)}</p>` : ''}
           ${socials(o.socials)}
         </div>
@@ -155,8 +155,8 @@ function teamPage(d) {
         <a class="crumb" href="?o=${encodeURIComponent(o.slug)}">${mark(o, 'crumb__logo', 24)}<span>${esc(o.name)}</span></a>
         ${mark(t, 'hero__logo', 112)}
         <div class="hero__txt">
-          <p class="hero__tag">${gameLogo(t.game)}${esc(t.game.name)}</p>
           <h1>${esc(t.name)}</h1>
+          <p class="hero__tag">${gameLogo(t.game)}${esc(t.game.name)}</p>
           ${t.description ? `<p class="hero__bio">${esc(t.description)}</p>` : ''}
         </div>
         ${shareBtn(`${t.name} — ${o.name}`)}

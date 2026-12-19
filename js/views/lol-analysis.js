@@ -63,6 +63,8 @@ export function lolAnalysis(a) {
         ${card(t('lol.vision'), 'eye', [[t('lol.vision_score'), n(a.vision)], [t('lol.vision_min'), n(a.vision_per_min)]])}
       </div>
       ${Object.keys(a.roles || {}).length ? `<h3 class="section-title">${esc(t('lol.by_role'))}</h3>
-        <div class="radars">${RADARS.map(d => radar(a, d)).join('')}</div>` : `<p class="faint small">${esc(t('lol.no_roles'))}</p>`}
+        <div class="radars">${RADARS.map(d => radar(a, d)).join('')}</div>
+        <table class="role-table"><thead><tr><th scope="col">${esc(t('lol.role_col'))}</th>${RADARS.map(d => `<th scope="col">${esc(t(`lol.short.${d.key}`))}</th>`).join('')}</tr></thead>
+          <tbody>${ROLES.map(r => `<tr><td>${esc(t(`lol.role.${r}`))}</td>${RADARS.map(d => `<td>${esc(n(a.roles?.[r]?.[d.key], d.unit))}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="faint small">${esc(t('lol.no_roles'))}</p>`}
     </div></section>`;
 }
