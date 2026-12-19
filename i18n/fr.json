@@ -1203,7 +1203,9 @@
    "one": "{n} convocation à confirmer",
    "other": "{n} convocations à confirmer"
   },
-  "confirm_text": "Indiquez si vous serez présent, en retard ou absent : le staff s'organise avec vos réponses."
+  "confirm_text": "Indiquez si vous serez présent, en retard ou absent : le staff s'organise avec vos réponses.",
+  "my_tasks": "Mes tâches",
+  "org_task": "Structure"
  },
  "roster": {
   "subtitle": "{n} titulaires sur {size}",
@@ -1214,7 +1216,12 @@
   "profile_link": "Profil",
   "see_pool": "Pool",
   "since": "Depuis {date}",
-  "perm_help": "Les droits dans l'équipe découlent de ce rôle : le manager gère l'effectif, coachs et analystes gèrent planning, compositions et coaching."
+  "perm_help": "Les droits dans l'équipe découlent de ce rôle : le manager gère l'effectif, coachs et analystes gèrent planning, compositions et coaching.",
+  "copy_trackers": "Copier les trackers",
+  "copy_help": "Copie la liste des joueurs avec leur pseudo et leur lien tracker, prête à coller sur Discord.",
+  "no_tracker": "compte non renseigné",
+  "no_accounts": "Aucun joueur n’a renseigné son compte de jeu.",
+  "copied": "Trackers copiés"
  },
  "pools": {
   "subtitle": "Les {what} de chaque joueur, des mains aux picks à travailler.",

@@ -10,19 +10,21 @@ import { startOfWeek } from './planning.js';
 import { teamHref } from '../app.js';
 import { rosterOf, posLabel } from './roster.js';
 import { matchRow } from './team-stats.js';
+import { prioColor } from './tasks.js';
 
 export async function render(el, r) {
   const team = teamById(r.teamId);
   el.innerHTML = `<div class="page">${loading()}</div>`;
   const now = new Date(); const from = new Date(now); from.setHours(0, 0, 0, 0);
   const week = startOfWeek(now);
-  const [events, recent, stats, goals, mySlots] = await Promise.all([
+  const [events, recent, stats, goals, mySlots, myTasks] = await Promise.all([
     listEvents(from, new Date(from.getTime() + 14 * 864e5), team.id),
     q(sb.from('matches').select('*').eq('team_id', team.id).order('played_at', { ascending: false }).limit(4)),
     rpc('team_stats', { p_team: team.id }),
     q(sb.from('coaching_notes').select('id, title, kind, status, player_id, created_at').eq('team_id', team.id).eq('kind', 'goal').eq('status', 'open').order('created_at', { ascending: false }).limit(6)),
     q(sb.from('availability_slots').select('slot_start').eq('org_id', state.ctx.org.id).eq('user_id', uid()).eq('status', 'available')
       .gte('slot_start', week.toISOString()).lt('slot_start', new Date(week.getTime() + 7 * 864e5).toISOString())),
+    myOpenTasks(team.id),
     directory(),
   ]);
   if (!el.isConnected || !state.ctx) return;   // page quittée pendant le chargement
@@ -90,6 +92,15 @@ export async function render(el, r) {
               ? `<p><b class="num">${mySlots.length}</b> ${esc(t('home.hours_available', { n: mySlots.length }))}</p>`
               : `<p class="faint">${esc(t('home.no_availability'))}</p>`}</div></section>` : ''}
 
+          ${myTasks.length ? `<section class="panel"><div class="panel__head"><h2>${esc(t('home.my_tasks'))} <span class="faint">${myTasks.length}</span></h2>
+            <a class="btn btn--sm btn--ghost" href="${teamHref(team.id, 'tasks')}" data-mine>${esc(t('dashboard.see_all'))}</a></div>
+            <ul class="list">${myTasks.slice(0, 6).map(x => {
+              const late = x.due_date && new Date(x.due_date) < new Date(new Date().toDateString());
+              return `<li><span class="prio" style="--c:${prioColor(x.priority)}" title="${esc(t(`tasks.prio.${x.priority}`))}"></span>
+                <div class="list__main"><div class="list__title">${esc(x.title)}</div>
+                <div class="list__meta">${esc(t(`tasks.status.${x.status}`))}${x.team_id ? '' : ` · ${esc(t('home.org_task'))}`}${x.due_date ? ` · <span class="${late ? 'text-warn' : ''}">${esc(fmt.date(x.due_date, { day: 'numeric', month: 'short' }))}</span>` : ''}</div></div></li>`;
+            }).join('')}</ul></section>` : ''}
+
           ${myGoals.length ? `<section class="panel"><div class="panel__head"><h2>${esc(t('home.my_goals'))}</h2>
             <a class="btn btn--sm btn--ghost" href="${teamHref(team.id, 'coaching')}">${esc(t('dashboard.see_all'))}</a></div>
             <ul class="list">${myGoals.map(g => `<li>${icon('flag')}<div class="list__main"><div class="list__title">${esc(g.title)}</div></div></li>`).join('')}</ul></section>` : ''}
@@ -109,10 +120,21 @@ export async function render(el, r) {
 
   const reload = () => { window.dispatchEvent(new Event('etm:counts')); render(el, r); };
   bindRsvp(el, reload);
+  el.querySelector('[data-mine]')?.addEventListener('click', () => sessionStorage.setItem('etm_task_scope', 'mine'));
   el.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openEventDetails(upcoming.find(x => x.id === b.dataset.open), reload)));
   el.querySelectorAll('.agenda > li').forEach(li => {
     const open = () => openEventDetails(upcoming.find(x => x.id === li.dataset.id), reload);
     li.addEventListener('click', e => { if (!e.target.closest('button')) open(); });
     li.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === li) open(); });
   });
+}
+
+// Tâches ouvertes qui me sont attribuées : celles de l'équipe et celles de la structure
+async function myOpenTasks(teamId) {
+  const mine = await q(sb.from('task_assignees').select('task_id').eq('user_id', uid()));
+  if (!mine.length) return [];
+  const PR = { urgent: 0, high: 1, normal: 2, low: 3 };
+  const rows = await q(sb.from('tasks').select('id, title, status, priority, due_date, team_id').eq('org_id', state.ctx.org.id)
+    .neq('status', 'done').in('id', mine.map(x => x.task_id)));
+  return rows.filter(x => !x.team_id || x.team_id === teamId).sort((a, b) => (a.due_date || '9').localeCompare(b.due_date || '9') || PR[a.priority] - PR[b.priority]);
 }

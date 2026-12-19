@@ -1203,7 +1203,9 @@
    "one": "{n} invitation to confirm",
    "other": "{n} invitations to confirm"
   },
-  "confirm_text": "Say whether you'll be present, late or absent: the staff plans around your answers."
+  "confirm_text": "Say whether you'll be present, late or absent: the staff plans around your answers.",
+  "my_tasks": "My tasks",
+  "org_task": "Organization"
  },
  "roster": {
   "subtitle": "{n} of {size} starters",
@@ -1214,7 +1216,12 @@
   "profile_link": "Profile",
   "see_pool": "Pool",
   "since": "Since {date}",
-  "perm_help": "Permissions in the team come from this role: managers handle the roster, coaches and analysts handle planning, compositions and coaching."
+  "perm_help": "Permissions in the team come from this role: managers handle the roster, coaches and analysts handle planning, compositions and coaching.",
+  "copy_trackers": "Copy trackers",
+  "copy_help": "Copies the player list with their in-game name and tracker link, ready to paste on Discord.",
+  "no_tracker": "no account set",
+  "no_accounts": "No player has added their game account yet.",
+  "copied": "Trackers copied"
  },
  "pools": {
   "subtitle": "Each player's {what}, from mains to picks to work on.",

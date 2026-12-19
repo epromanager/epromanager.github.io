@@ -76,6 +76,7 @@ export async function render(el, r) {
         <p>${esc(t('roster.subtitle', { n: players.length, size: g.team_size }))}</p></div>
         <div class="page-head__actions">
           ${multi ? `<a class="btn" href="${esc(multi.url)}" target="_blank" rel="noopener noreferrer">${icon('external')}${esc(multi.site)}</a>` : ''}
+          ${players.length ? `<button class="btn" id="copyTr" title="${esc(t('roster.copy_help'))}">${icon('copy')}${esc(t('roster.copy_trackers'))}</button>` : ''}
           ${spec.sync && players.some(p => accountOf(p, g)?.id) ? `<button class="btn" id="syncP" title="${esc(t('accounts.refresh_help'))}">${icon('swap')}${esc(t('accounts.refresh'))}</button>` : ''}
           ${manage && state.ctx.admin_area ? `<button class="btn" id="addP">${icon('plus')}${esc(t('team.add_member'))}</button>` : ''}
           ${manage ? `<button class="btn btn--primary" id="inviteP">${icon('link')}${esc(t('roster.invite'))}</button>` : ''}
@@ -94,6 +95,18 @@ export async function render(el, r) {
     if (res.configured === false && force) toast(t('accounts.not_configured'), 'info');
     if (res.results?.some(x => x.status === 'ok') && el.isConnected) reload();
   };
+  el.querySelector('#copyTr')?.addEventListener('click', async () => {
+    const rows = players.map(p => {
+      const acc = accountOf(p, g);
+      const url = accountUrl(g, acc);
+      const name = p.tm.ign || p.display_name;
+      return `${name}${acc?.id ? ` (${acc.id})` : ''} : ${url || t('roster.no_tracker')}`;
+    });
+    if (!players.some(p => accountUrl(g, accountOf(p, g)))) return toast(t('roster.no_accounts'), 'info');
+    const text = [`${team.name} · ${g.name}`, ...rows, ...(multi ? ['', `${multi.site} : ${multi.url}`] : [])].join('\n');
+    try { await navigator.clipboard.writeText(text); toast(t('roster.copied')); }
+    catch { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(t('roster.copied')); }
+  });
   el.querySelector('#syncP')?.addEventListener('click', e => busy(e.currentTarget, () => doSync(true)));
   // Actualisation automatique en arrière-plan si les données ont plus de 10 minutes
   if (spec.sync && withAcc.some(id => isStale(stats[id])) && !r._synced) { r._synced = true; doSync(false); }
