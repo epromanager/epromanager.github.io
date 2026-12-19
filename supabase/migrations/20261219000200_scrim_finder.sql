@@ -77,7 +77,9 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_
                  'name', coalesce(nullif(tm.ign, ''), nullif(p.display_name, ''), '—'), 'avatar_url', p.avatar_url,
                  'team_role', tm.team_role, 'position', tm.position,
                  'account', CASE WHEN jsonb_typeof(p.game_accounts -> g.slug) = 'object' THEN p.game_accounts -> g.slug ->> 'id' ELSE p.game_accounts ->> g.slug END,
-                 'rank', (SELECT s.rank ->> 'label' FROM public.account_stats s WHERE s.user_id = tm.user_id AND s.game_id = t.game_id AND s.status = 'ok')
+                 -- Rang lu sur le compte (LoL, Valorant, CS2…) sinon rang indiqué à la main dans le profil (R6, RL…)
+                 'rank_synced', (SELECT s.rank FROM public.account_stats s WHERE s.user_id = tm.user_id AND s.game_id = t.game_id AND s.status = 'ok'),
+                 'rank_manual', CASE WHEN jsonb_typeof(p.game_accounts -> g.slug) = 'object' THEN p.game_accounts -> g.slug ->> 'rank' END
                ) ORDER BY CASE tm.team_role WHEN 'player' THEN 0 WHEN 'substitute' THEN 1 ELSE 2 END, tm.position, tm.joined_at), '[]'::jsonb)
                FROM public.team_members tm LEFT JOIN public.profiles p ON p.id = tm.user_id
                WHERE tm.team_id = t.id AND tm.team_role IN ('player', 'substitute', 'coach'))

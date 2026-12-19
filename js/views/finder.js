@@ -5,6 +5,7 @@ import { t, fmt, getLocale } from '../core/i18n.js';
 import { teamById, can } from '../core/store.js';
 import { esc, icon, avatar, teamMark, safeColor, openModal, closeModal, busy, toast, toastError, loading, emptyState, toLocalInput, fromLocalInput } from '../core/ui.js';
 import { scrimRanks, SCRIM_REGIONS, SCRIM_FORMATS } from '../core/game.js';
+import { rankText, rankIcon } from '../core/accounts.js';
 
 const DAYS = 14;
 const startOfDay = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
@@ -25,10 +26,11 @@ export async function render(el, r) {
 
   // ── Fiche d'équipe (effectif, rangs, bilan) ──
   const mark = tm => teamMark({ ...tm, game: team.game }, 40);
-  const roster = tm => `<ul class="sf-roster">${(tm.roster || []).map(p => `<li>
+  const rankOf = p => ({ txt: (p.rank_synced && rankText(team.game, p.rank_synced)) || p.rank_manual || '', ic: p.rank_synced ? rankIcon(team.game, p.rank_synced, 16) : '' });
+  const roster = tm => `<ul class="sf-roster">${(tm.roster || []).map(p => { const rk = rankOf(p); return `<li>
       ${avatar({ display_name: p.name, avatar_url: p.avatar_url }, 26)}
       <span class="sf-roster__n"><strong>${esc(p.name)}</strong><small>${esc([p.position, p.team_role !== 'player' ? t(`team_roles.${p.team_role}`) : ''].filter(Boolean).join(' · ') || '—')}</small></span>
-      <span class="sf-rank${p.rank ? '' : ' sf-rank--none'}">${esc(p.rank || t('scrims.no_rank'))}</span></li>`).join('') || `<li class="faint small">${esc(t('scrims.no_roster'))}</li>`}</ul>`;
+      <span class="sf-rank${rk.txt ? '' : ' sf-rank--none'}">${rk.ic}${esc(rk.txt || t('scrims.no_rank'))}</span></li>`; }).join('') || `<li class="faint small">${esc(t('scrims.no_roster'))}</li>`}</ul>`;
   const form = rec => (rec?.form?.length ? `<span class="sf-form">${rec.form.map(x => `<i class="sf-form__${x === 'W' ? 'w' : x === 'L' ? 'l' : 'd'}">${esc(x === 'W' ? t('scrims.w') : x === 'L' ? t('scrims.l') : '–')}</i>`).join('')}</span>` : '');
   const teamHead = tm => `<div class="sf-team">${mark(tm)}<div><strong>${esc(tm.name)}</strong>
       <small>${esc(tm.org.name)}${tm.record?.played ? ` · ${tm.record.wins}${t('scrims.w')} ${tm.record.losses}${t('scrims.l')}` : ''}</small></div>${form(tm.record)}</div>`;
