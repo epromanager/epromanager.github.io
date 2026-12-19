@@ -6,7 +6,7 @@ n'est pas dans la liste du déploiement).
 
 ## Lancer
 
-Windows : double-cliquez sur `Lancer-panel.bat`.
+Windows : double-cliquez sur `Lancer-panel.bat (Windows) ou Lancer-panel.command (Mac, double-clic)`.
 Sinon, depuis la racine du dépôt :
 
 ```
