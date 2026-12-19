@@ -74,8 +74,7 @@
    "manage": "Team management",
    "tasks": "Tasks",
    "docs": "Documents",
-   "scrims": "Find a scrim",
-   "players": "Find a player"
+   "scrims": "Find a scrim"
   },
   "skip": "Skip to content",
   "menu_short": "Menu",
@@ -1426,28 +1425,31 @@
    "saves": "Saves",
    "shots": "Shots",
    "goals": "Goals",
-   "pinks": "Wards"
+   "pinks": "Wards",
+   "kd": "K/D"
   },
   "src": {
    "manual": "Manual entry",
    "table": "Table (CSV / spreadsheet)",
    "lol_rofl": "LoL replay (.rofl)",
    "lol_api": "Riot API JSON (Match-V5)",
-   "lol_lcu": "LoL client JSON (end of game)",
+   "lol_lcu": "LoL client JSON (Needlework)",
    "valorant": "Valorant match JSON",
    "r6_dissect": "R6 replay via r6-dissect",
    "rl_ballchasing": "ballchasing.com replay",
-   "rl_rrrocket": "Replay via rrrocket"
+   "rl_rrrocket": "Replay via rrrocket",
+   "cs_faceit": "FACEIT match stats (JSON)"
   },
   "how": {
    "lol_rofl": "in the LoL client, Profile > Match History, download the game's replay (custom games included), then drop the .rofl file (Documents\\League of Legends\\Replays).",
    "lol_api": "a match JSON returned by the Riot API (ranked games or tournament codes).",
-   "lol_lcu": "the end-of-game stats block exported by a tool connected to the client.",
-   "valorant": "a match JSON from the HenrikDev API or the Riot API (VAL-MATCH-V1).",
+   "lol_lcu": "the game's .json file downloaded from the LoL client with Needlework (/lol-match-history/v1/games/{gameId}). The only way to get custom games: see the guide.",
+   "valorant": "a match JSON from the HenrikDev API (custom games included) or the Riot API (VAL-MATCH-V1).",
    "r6_dissect": "run r6-dissect on the match folder (Documents\\My Games\\Rainbow Six - Siege\\…\\MatchReplay) with -o match.json, then drop the JSON.",
    "rl_ballchasing": "upload the replay to ballchasing.com then download the game JSON (API).",
    "rl_rrrocket": "run rrrocket on the .replay file and drop the resulting JSON.",
-   "table": "one row per player with team, player, character, K, D, A columns (+ other numeric columns). Works for every game, including CS2, Overwatch 2 and Apex."
+   "table": "one row per player with team, player, character, K, D, A columns (+ other numeric columns). Works for every game, including CS2, Overwatch 2 and Apex.",
+   "cs_faceit": "the “match stats” JSON of a FACEIT match (FACEIT Data API: /matches/{id}/stats). For a private server, use the table."
   },
   "err": {
    "rofl": "No stats found in this replay: the file may be incomplete.",
@@ -1604,7 +1606,11 @@
    "idea_status": "Idea \"{title}\": {status}",
    "platform_message": "Message from the E-Team Manager team: {title}",
    "patch_note": "Version {version} is out: see what's new",
-   "result_due": "{title} is over: enter the result for {team}"
+   "result_due": "{title} is over: enter the result for {team}",
+   "scrim_request": "{other} ({other_org}) requests your scrim on {when}",
+   "scrim_accepted": "{other} accepted your scrim on {when}: it's in your planning",
+   "scrim_declined": "Scrim on {when} with {other}: request declined",
+   "scrim_message": "New message from {other} about the scrim on {when}"
   }
  },
  "account": {
@@ -1654,7 +1660,9 @@
    "idea": "Ideas I support",
    "idea_text": "When an idea you suggested or voted for changes status.",
    "discord": "Discord mentions",
-   "discord_text": "Be mentioned (@you) in the bot's announcements, reminders and nudges."
+   "discord_text": "Be mentioned (@you) in the bot's announcements, reminders and nudges.",
+   "scrim": "Scrim finder",
+   "scrim_text": "Requests received, answers and messages from other teams."
   },
   "preferences": {
    "title": "Preferences",
@@ -1815,6 +1823,19 @@
    "title": "Support queue",
    "subtitle": "Every user request, most urgent first.",
    "empty": "No requests in this queue."
+  },
+  "discord": {
+   "title": "Contact on Discord",
+   "text": "The E-Team Manager server or a direct message to the founder.",
+   "intro": "A quick question, a bug to show live? Find us on Discord.",
+   "server": "E-Team Manager Discord server",
+   "server_text": "News, help between organizations and support.",
+   "server_soon": "The server opens very soon.",
+   "join": "Join",
+   "direct": "Message the founder",
+   "direct_text": "Add this username on Discord to write to him directly.",
+   "copied": "Discord username copied",
+   "ticket_hint": "For an issue with your account or organization, a support request keeps the history and technical context."
   }
  },
  "ideas": {
@@ -1953,33 +1974,6 @@
    "support": "Support"
   }
  },
- "finder": {
-  "soon": "In development",
-  "soon_short": "Soon",
-  "notify": "You'll get a notification in the bell as soon as it opens.",
-  "scrims": {
-   "subtitle": "{game} opponents at your level, when you're available.",
-   "title": "The {game} scrim finder is coming",
-   "lead": "Post your slots, find {game} teams at your level and book a scrim in a few clicks, without going through ten Discord servers.",
-   "perk": {
-    "level": "{game} teams only, filtered by level and region",
-    "slots": "Your free slots suggested from the team's availability",
-    "planning": "An accepted scrim goes into the planning and calls up the players",
-    "results": "Results and stats linked to the scrim once played"
-   }
-  },
-  "players": {
-   "subtitle": "{game} players looking for a team.",
-   "title": "{game} recruiting is coming",
-   "lead": "Post an open role on the team and browse available {game} players, with their role, rank and availability.",
-   "perk": {
-    "roles": "Search by role: you're missing a jungler, a support, an IGL…",
-    "rank": "Ranks read from linked game accounts",
-    "trial": "Invite to a trial period in one click",
-    "roster": "The chosen player joins the roster with their role"
-   }
-  }
- },
  "public": {
   "settings": {
    "title": "Public page",
@@ -2002,6 +1996,188 @@
    "instagram": "Instagram",
    "tiktok": "TikTok",
    "liquipedia": "Liquipedia"
+  }
+ },
+ "scrims": {
+  "subtitle": "{game} teams' scrim slots, day by day. Pick an opponent at your level.",
+  "tab_find": "Find",
+  "tab_mine": "My scrims",
+  "post": "Post a slot",
+  "edit_slot": "Edit slot",
+  "publish": "Post",
+  "days": "Days",
+  "today": "Today",
+  "n_slots": "{n} open",
+  "rank_min": "Min. level",
+  "rank_max": "Max. level",
+  "region": "Server",
+  "any": "Any",
+  "any_rank": "Any level",
+  "see_roster": "See roster ({n} players)",
+  "no_rank": "Unranked",
+  "no_roster": "Roster not filled in.",
+  "w": "W",
+  "l": "L",
+  "your_slot": "Your slot · {n} request(s)",
+  "manage": "Manage",
+  "ask": "Request this scrim",
+  "discuss": "Chat",
+  "staff_only": "The team's staff can request this scrim.",
+  "empty_title": "No slot that day",
+  "empty_text": "Try another day or level, or post your own slot: teams playing the same game will send you requests.",
+  "my_posts": "My slots",
+  "sent": "My sent requests",
+  "no_posts": "No slot posted.",
+  "no_sent": "No request sent.",
+  "no_request": "No request yet. Interested teams will show up here.",
+  "cancel_slot": "Remove",
+  "accept": "Accept",
+  "decline": "Decline",
+  "withdraw": "Cancel request",
+  "accepted_toast": "Scrim confirmed: it's in both teams' planning.",
+  "post_help": "Your slot is visible to every team playing the same game. You then choose among the requests you receive.",
+  "start": "Start",
+  "end": "End",
+  "format": "Format",
+  "our_rank": "Our level",
+  "wanted_min": "Opponent, min. level",
+  "wanted_max": "Opponent, max. level",
+  "note": "Details",
+  "note_ph": "Fearless draft, blue side priority, English comms…",
+  "published": "Slot posted",
+  "ask_title": "Request a scrim with {team}",
+  "message": "Message (optional)",
+  "message_ph": "Introduce your team, suggest a detail…",
+  "send_request": "Send request",
+  "request_sent": "Request sent. You'll be notified of the answer.",
+  "thread_title": "Scrim with {team}",
+  "no_messages": "No message yet.",
+  "write": "Write to the other team…",
+  "send": "Send",
+  "status": {
+   "pending": "Pending",
+   "accepted": "Accepted",
+   "declined": "Declined",
+   "withdrawn": "Cancelled"
+  },
+  "post_status": {
+   "open": "Open",
+   "matched": "Booked",
+   "cancelled": "Removed"
+  },
+  "err": {
+   "post_closed": "This slot is no longer available.",
+   "own_post": "That's your own slot.",
+   "other_game": "This slot is for another game.",
+   "already_requested": "You already requested this scrim.",
+   "not_pending": "This request has already been answered.",
+   "bad_date": "Invalid date: pick a slot within the next 60 days.",
+   "too_many_posts": "Too many open slots: remove some before posting more.",
+   "rate_limited": "Too many messages at once, wait a minute.",
+   "end_before": "The end must be after the start."
+  }
+ },
+ "guide": {
+  "skip": "Skip",
+  "next": "Next",
+  "prev": "Back",
+  "import_now": "Import a game",
+  "step": "Step {n} of {total}",
+  "lol": {
+   "callout": "Scrim played as a custom game?",
+   "open": "See how to get the file",
+   "s1_title": "Import a custom game",
+   "s1_p1": "Custom game stats (your scrims) <strong>aren't available through Riot's public API</strong>: only players who <strong>played the game</strong> can access them.",
+   "s1_p2": "The workaround: download the game file from one player's <strong>League of Legends client</strong>, with the free <strong>Needlework</strong> tool (by BlossomiShymae).",
+   "steps": "Steps",
+   "l1": "<strong>Install .NET 8</strong>, the official Windows component Needlework needs",
+   "l2": "<strong>Install Needlework</strong>",
+   "l3": "<strong>Download</strong> your games' .json files with Needlework",
+   "l4": "<strong>Import</strong> the .json file here",
+   "alt": "Alternative: the .rofl replay (LoL client → Profile → Match history → download replay), dropped as is. It has fewer objective details.",
+   "s2_title": "1. Install .NET 8",
+   "s2_p1": "To run <strong>Needlework</strong>, you need <strong>.NET 8 Desktop Runtime</strong> (Windows x64), an official Microsoft component. If you already have it, go to the next step.",
+   "s2_btn": "Download .NET 8 from microsoft.com",
+   "s2_hint": "On Microsoft's page, pick “.NET Desktop Runtime 8” → Windows → x64, then run the installer.",
+   "s3_title": "2. Install Needlework",
+   "s3_p1": "Download <strong>Needlework</strong> from its official GitHub page (<code>NeedleworkDotNet-win-x64.zip</code>), unzip it and run <code>Needlework.Net.exe</code>.",
+   "s3_btn": "Download Needlework (GitHub)",
+   "s3_hint": "Needlework is free software (MIT license) that talks to the LoL client installed on your computer. It doesn't touch the game.",
+   "s3_indep": "E-Team Manager isn't affiliated with Needlework's author or Riot Games.",
+   "s4_title": "3. Download the game file",
+   "s4_warn_t": "Important",
+   "s4_warn": "The League of Legends client must be <em>open</em> and you must be <em>logged in</em>. Only a player who <em>played the game</em> can get it.",
+   "s4_1": "In the LoL client, open <strong>Profile → Match history</strong> and copy the <strong>game ID</strong> (hover the game, “Game ID”).",
+   "s4_2": "In Needlework, open the <strong>Endpoints</strong> tab (list icon, on the left).",
+   "s4_3": "Type <code>history</code> in the search bar and choose <strong>Plugin lol-match-history</strong>.",
+   "s4_4": "Select <code>/lol-match-history/v1/games/{gameId}</code>.",
+   "s4_5": "Paste the game ID in the <strong>Value</strong> field.",
+   "s4_6": "Click <strong>Send</strong>.",
+   "s4_7": "The response is too large to display: click <strong>Open</strong>, it opens in Notepad.",
+   "s4_8": "Use <strong>File → Save as</strong> and keep the .json file (any name works).",
+   "s4_end": "Drop this .json file in the next step. Repeat for each game of the scrim."
+  }
+ },
+ "tour": {
+  "welcome": {
+   "title": "Welcome to E-Team Manager",
+   "end": "Create my organization"
+  },
+  "w1": {
+   "h": "Run your whole organization in one place",
+   "p": "Planning, availability, compositions, stats and scrim finder: everything your teams need, for free. Here's how it works, in one minute."
+  },
+  "w2": {
+   "h": "1. Create your organization",
+   "p": "Give it a name, a tag and a color, then tick your teams' games. A team is created for each game; you can add more later."
+  },
+  "w3": {
+   "h": "2. Invite your players and staff",
+   "p": "One invite link is enough. Everyone gets a role (player, substitute, coach, manager…) and only sees their teams."
+  },
+  "w4": {
+   "h": "3. Organize the week",
+   "p": "Add scrims and matches to the planning: players are called up, answer present or absent, and you track the results."
+  },
+  "tour": {
+   "title": "Quick tour",
+   "end": "Let's go"
+  },
+  "t1": {
+   "h": "Two spaces",
+   "p": "“Teams” for each team's day-to-day (planning, comps, stats). “Admin” to run the organization: teams, members, roles, settings. A player only sees their team's space."
+  },
+  "t2": {
+   "h": "Invitations and members",
+   "p": "Create an invite link per team and role, share it on Discord. Members land directly in the right team."
+  },
+  "t3": {
+   "h": "Planning",
+   "p": "Scrims, official matches, practice, reviews. Each event calls up the players, who answer from the site or Discord."
+  },
+  "t4": {
+   "h": "Availability",
+   "p": "Each player sets their slots for the week: you see at a glance when the team is complete."
+  },
+  "t5": {
+   "h": "Compositions and pools",
+   "p": "Prepare your comps per map and track each player's character pool."
+  },
+  "t6": {
+   "h": "Stats and import",
+   "p": "Enter a result or import the game (replay, JSON): records per map, per player, and a detailed analysis for League of Legends."
+  },
+  "t7": {
+   "h": "Find a scrim",
+   "p": "Browse other teams' slots for your game, filter by level, send a request or post your own."
+  },
+  "t8": {
+   "h": "Discord",
+   "p": "Add the bot: announcements, reminders and answers to call-ups right on your server."
+  },
+  "t9": {
+   "h": "Need help?",
+   "p": "The help center, support and our Discord are in the “?” menu at the top right."
   }
  }
 }

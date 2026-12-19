@@ -169,3 +169,34 @@ export function accountOf(person, game) {
   if (!a) return null;
   return typeof a === 'string' ? { id: a } : a;
 }
+
+// ── Recherche de scrims : niveaux par jeu (l'indice est enregistré) et serveurs ──
+const RANKS = {
+  'league-of-legends': { fr: ['Fer', 'Bronze', 'Argent', 'Or', 'Platine', 'Émeraude', 'Diamant', 'Maître', 'Grand Maître', 'Challenger'],
+    en: ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Emerald', 'Diamond', 'Master', 'Grandmaster', 'Challenger'] },
+  valorant: { fr: ['Fer', 'Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Ascendant', 'Immortel', 'Radiant'],
+    en: ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal', 'Radiant'] },
+  'counter-strike-2': { fr: ['FACEIT 1-3', 'FACEIT 4-5', 'FACEIT 6-7', 'FACEIT 8', 'FACEIT 9', 'FACEIT 10', 'FPL / Pro'], en: null },
+  'rainbow-six-siege': { fr: ['Cuivre', 'Bronze', 'Argent', 'Or', 'Platine', 'Émeraude', 'Diamant', 'Champion'],
+    en: ['Copper', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Emerald', 'Diamond', 'Champion'] },
+  'overwatch-2': { fr: ['Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Maître', 'Grand Maître', 'Champion', 'Top 500'],
+    en: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'Grandmaster', 'Champion', 'Top 500'] },
+  'rocket-league': { fr: ['Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Champion', 'Grand Champion', 'Supersonic Legend'],
+    en: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Champion', 'Grand Champion', 'Supersonic Legend'] },
+};
+/** Liste des niveaux du jeu pour la recherche de scrims (vide : jeu non pris en charge, ex. Apex). */
+export function scrimRanks(game) {
+  const r = RANKS[game?.slug];
+  if (!r) return [];
+  return (document.documentElement.lang?.startsWith('fr') ? r.fr : r.en || r.fr) || r.fr;
+}
+export const SCRIM_REGIONS = ['euw', 'eune', 'na', 'br', 'lan', 'las', 'kr', 'jp', 'oce', 'tr', 'me'];
+/** Formats proposés par défaut selon le jeu. */
+export const SCRIM_FORMATS = {
+  'league-of-legends': ['1 game', '2 games', '3 games', 'Bo3', '3 games fearless', '5 games'],
+  valorant: ['1 map', '2 maps', 'Bo3', '24 rounds'],
+  'counter-strike-2': ['1 map', '2 maps', 'Bo3', 'MR12'],
+  'rainbow-six-siege': ['1 map', '2 maps', 'Bo3', '12 rounds'],
+  'overwatch-2': ['1 heure', '2 heures', 'Bo5', 'FT3'],
+  'rocket-league': ['Bo5', 'Bo7', '1 heure'],
+};

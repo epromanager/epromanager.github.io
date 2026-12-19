@@ -14,10 +14,11 @@ import { state, loadSession, loadProfile, loadOrgs, loadOrg, resetOrg, can, canA
 import { bindTopbar, refreshCounts } from './core/topbar.js';
 import { esc, icon, avatar, orgMark, teamMark, toast, toastError, openModal, closeModal, busy, $, $$ } from './core/ui.js';
 import { needsMfa } from './core/mfa.js';
-import { poolsLabel } from './core/game.js';
+import { poolsLabel, scrimRanks } from './core/game.js';
 import { watchRich } from './core/rich.js';
 import { legalHref } from './core/legal.js';
 import { announcePending } from './core/announce.js';
+import { maybeWelcome, maybeTour } from './core/tour.js';
 
 // ── Pages hors structure ──────────────────────────────────────────
 const SOLO = {
@@ -43,8 +44,7 @@ const TEAM_SECTIONS = [
   { key: 'pools',        icon: 'star',     group: 'team', need: team => team.game.has_characters, load: () => import('./views/pools.js') },
   { key: 'stats',        icon: 'chart',    group: 'team', load: () => import('./views/team-stats.js') },
   { key: 'coaching',     icon: 'target',   group: 'team', load: () => import('./views/coaching.js') },
-  { key: 'scrims',       icon: 'swords',   group: 'find', soon: true, load: () => import('./views/finder.js') },
-  { key: 'players',      icon: 'userPlus', group: 'find', soon: true, load: () => import('./views/finder.js') },
+  { key: 'scrims',       icon: 'swords',   group: 'find', need: team => scrimRanks(team.game).length > 0, load: () => import('./views/finder.js') },
   { key: 'roster',       icon: 'users',    group: 'manage', load: () => import('./views/roster.js') },
   { key: 'manage',       icon: 'settings', group: 'manage', need: team => can('roster.manage', team.id), load: () => import('./views/team-manage.js') },
   { key: 'tasks',        icon: 'check',    group: 'work', load: () => import('./views/tasks.js') },
@@ -164,6 +164,7 @@ async function route() {
     if (ACCOUNT_AREA.has(r.name)) document.title = `${t(`account_nav.${r.params[0] || (r.name === 'account' ? 'profile' : 'help')}`)} — E-Team Manager`;
     else document.title = `${t(`nav.${r.name}`, {}) === `nav.${r.name}` ? t(`auth.${r.name}.title`) : t(`nav.${r.name}`)} — E-Team Manager`;
     if (ACCOUNT_AREA.has(r.name) || r.name === 'new') announcePending();
+    if (r.name === 'new') maybeWelcome();
     return;
   }
 
@@ -221,6 +222,7 @@ async function route() {
   document.title = `${sectionLabel(r.area, r.name, team)}${team ? ` · ${team.name}` : ''} — ${state.ctx.org.name}`;
   view.focus({ preventScroll: true });
   announcePending();
+  maybeTour();
 }
 
 function defaultHash() {
@@ -314,7 +316,7 @@ function sidebar(ctx, r) {
     };
     const vis = TEAM_SECTIONS.filter(s => teamSectionOk(s, team));
     nav += vis.filter(s => s.group === 'team').map(link).join('');
-    nav += `<p class="nav-group">${esc(t('nav.group.find'))}</p>` + vis.filter(s => s.group === 'find').map(link).join('');
+    if (vis.some(s => s.group === 'find')) nav += `<p class="nav-group">${esc(t('nav.group.find'))}</p>` + vis.filter(s => s.group === 'find').map(link).join('');
     nav += `<p class="nav-group">${esc(t('nav.group.team'))}</p>` + vis.filter(s => s.group === 'manage').map(link).join('');
     nav += `<p class="nav-group">${esc(t('nav.group.work'))}</p>` + vis.filter(s => s.group === 'work').map(link).join('');
   } else if (area === 'team') {

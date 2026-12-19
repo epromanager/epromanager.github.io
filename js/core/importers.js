@@ -94,6 +94,39 @@ function lolMatchV5(o) {
     played_at: iso(info.gameStartTimestamp || info.gameCreation), teams: [team(100, 'blue'), team(200, 'red')] };
 }
 
+/** JSON de l'historique du client LoL (LCU /lol-match-history/v1/games/{gameId}), récupéré avec Needlework.
+ *  Seul moyen d'obtenir les parties personnalisées (scrims) : l'API publique de Riot ne les expose pas. */
+const LCU_POS = (lane, role) => {
+  const l = String(lane || '').toUpperCase(), r = String(role || '').toUpperCase();
+  if (l === 'TOP') return 'top';
+  if (l === 'JUNGLE') return 'jungle';
+  if (l === 'MIDDLE' || l === 'MID') return 'middle';
+  if (l === 'BOTTOM' || l === 'BOT') return r === 'DUO_SUPPORT' || r === 'SUPPORT' ? 'utility' : 'bottom';
+  return null;
+};
+function lolLcuHistory(o, lib) {
+  const ident = new Map((o.participantIdentities || []).map(x => [x.participantId, x.player || {}]));
+  const champ = id => (lib && id != null ? lib.list.find(c => String(c.key) === String(id))?.name : '') || (id != null ? `#${id}` : '');
+  const team = (id, key) => {
+    const tm = (o.teams || []).find(x => x.teamId === id) || {};
+    const players = o.participants.filter(p => p.teamId === id).map(p => {
+      const who = ident.get(p.participantId) || {}, s = p.stats || {};
+      const name = who.gameName || who.summonerName || `#${p.participantId}`;
+      return { name: clean(name), account: who.gameName ? `${who.gameName}#${who.tagLine || ''}` : clean(name), character: clean(champ(p.championId)),
+        k: s.kills, d: s.deaths, a: s.assists,
+        stats: compact({ cs: (s.totalMinionsKilled || 0) + (s.neutralMinionsKilled || 0), gold: s.goldEarned, dmg: s.totalDamageDealtToChampions,
+          vision: s.visionScore, pinks: s.visionWardsBoughtInGame, role: LCU_POS(p.timeline?.lane, p.timeline?.role) }) };
+    });
+    const won = tm.win == null ? (players.length ? !!o.participants.find(p => p.teamId === id)?.stats?.win : null) : String(tm.win).toLowerCase() === 'win' || tm.win === true;
+    return { key, label: key === 'blue' ? 'Blue side' : 'Red side', won, score: null, players,
+      objectives: compact({ kills: players.reduce((x, p) => x + (p.k || 0), 0), towers: tm.towerKills, dragons: tm.dragonKills, barons: tm.baronKills, first_tower: tm.firstTower, first_blood: tm.firstBlood }) };
+  };
+  const platform = (o.participantIdentities || [])[0]?.player?.platformId || o.platformId;
+  return { source: 'lol_lcu', ext_id: o.gameId ? (platform ? `${String(platform).toUpperCase()}_${o.gameId}` : `lcu-${o.gameId}`) : null,
+    map: "Summoner's Rift", duration: o.gameDuration > 100000 ? Math.round(o.gameDuration / 1000) : o.gameDuration || null,
+    played_at: iso(o.gameCreation), teams: [team(100, 'blue'), team(200, 'red')] };
+}
+
 function lolEog(o, lib) {
   const rows = [];
   for (const tm of o.teams) for (const p of tm.players || []) {
@@ -147,6 +180,27 @@ function valoPlayer(name, tag, agent, s = {}, rounds, damage) {
 }
 
 // ═══════════════ Rainbow Six Siege (r6-dissect) ═══════════════
+// ═══════════════ Counter-Strike 2 (FACEIT) ═══════════════
+/** Statistiques d'un match FACEIT (Data API /matches/{id}/stats) : une entrée par map jouée, la première est retenue. */
+function faceit(o) {
+  const round = o.rounds?.[0];
+  if (!round?.teams?.[0]?.players?.[0]?.player_stats) return null;
+  const st = round.round_stats || {};
+  const score = String(st.Score || '').split('/').map(x => int(x));
+  const team = (tm, i) => ({
+    key: `t${i + 1}`, label: clean(tm.team_stats?.Team || tm.team_id || `Team ${i + 1}`),
+    won: tm.team_stats?.['Team Win'] != null ? String(tm.team_stats['Team Win']) === '1' : (st.Winner ? st.Winner === tm.team_id : null),
+    score: int(tm.team_stats?.['Final Score']) ?? score[i] ?? null,
+    players: (tm.players || []).map(p => {
+      const s = p.player_stats || {};
+      return { name: clean(p.nickname), account: clean(p.nickname), character: '', k: int(s.Kills), d: int(s.Deaths), a: int(s.Assists),
+        stats: compact({ adr: int(s.ADR), hs: int(s['Headshots %']), kd: num(s['K/D Ratio']), mvp: int(s.MVPs) }) };
+    }),
+  });
+  return { source: 'cs_faceit', ext_id: round.match_id || null, map: (st.Map || '').replace(/^de_/, '').replace(/^./, c => c.toUpperCase()) || null,
+    rounds: int(st.Rounds), duration: null, played_at: null, teams: round.teams.map(team) };
+}
+
 function r6(o) {
   const rounds = Array.isArray(o.rounds) ? o.rounds : [];
   const totals = Array.isArray(o.stats) ? o.stats : null;
@@ -238,9 +292,11 @@ export async function parseMatch(input, { game, lib } = {}) {
   try { o = JSON.parse(text); } catch { throw new ImportError('json'); }
   if (Array.isArray(o) && o[0]?.CHAMPIONS_KILLED !== undefined) return lolFromStatsJson(o, { source: 'lol_rofl' });
   if (o?.info?.participants) return lolMatchV5(o);
+  if (Array.isArray(o?.participants) && Array.isArray(o?.participantIdentities)) return lolLcuHistory(o, lib);
   if (Array.isArray(o?.teams) && o.teams[0]?.players?.[0]?.stats?.CHAMPIONS_KILLED !== undefined) return lolEog(o, lib);
   if (typeof o?.statsJson === 'string') return lolFromStatsJson(JSON.parse(o.statsJson), { source: 'lol_rofl', duration: Math.round((o.gameLength || 0) / 1000) || null });
   const v = valorant(o, lib); if (v) return v;
+  const fc = faceit(o); if (fc) return fc;
   const r = Array.isArray(o?.rounds) ? r6(o) : null; if (r) return r;
   const rl = rocketLeague(o); if (rl) return rl;
   throw new ImportError(game?.slug ? `unknown:${game.slug}` : 'unknown');
@@ -258,14 +314,16 @@ export function matchDetails(parsed, ours) {
 
 /** Quels formats proposer pour un jeu (aide affichée dans la fenêtre d'import). */
 export const IMPORT_HELP = {
-  'league-of-legends': ['lol_rofl', 'lol_api', 'lol_lcu', 'table'],
+  'league-of-legends': ['lol_lcu', 'lol_rofl', 'lol_api', 'table'],
   valorant: ['valorant', 'table'],
   'rainbow-six-siege': ['r6_dissect', 'table'],
   'rocket-league': ['rl_ballchasing', 'rl_rrrocket', 'table'],
-  'counter-strike-2': ['table'], 'overwatch-2': ['table'], 'apex-legends': ['table'],
+  'counter-strike-2': ['cs_faceit', 'table'], 'overwatch-2': ['table'], 'apex-legends': ['table'],
 };
 export const IMPORT_LINKS = {
   r6_dissect: 'https://github.com/redraskal/r6-dissect',
+  cs_faceit: 'https://docs.faceit.com/docs/data-api/data#tag/Matches/operation/getMatchStats',
+  lol_lcu: 'https://github.com/BlossomiShymae/Needlework.Net/releases',
   rl_ballchasing: 'https://ballchasing.com',
   rl_rrrocket: 'https://github.com/nickbabcock/rrrocket',
   valorant: 'https://docs.henrikdev.xyz',

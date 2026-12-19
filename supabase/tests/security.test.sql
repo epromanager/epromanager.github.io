@@ -679,6 +679,44 @@ SELECT pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
 SELECT pg_temp.ok((public.team_lol_analysis((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) ->> 'games')::int = 0, 'analyse LoL : rien pour une autre structure');
 SELECT pg_temp.reset();
 
+-- ── 15. Recherche de scrims ──────────────────────────────────────
+SELECT pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
+INSERT INTO pg_temp.ids SELECT 'delta', public.create_organization('Delta Gaming', 'DLT', 'fr')::text;
+WITH t AS (INSERT INTO public.teams (org_id, game_id, name) SELECT (SELECT v::uuid FROM pg_temp.ids WHERE k = 'delta'), id, 'Delta LoL' FROM public.games WHERE slug = 'league-of-legends' RETURNING id)
+INSERT INTO pg_temp.ids SELECT 'delta_lol', id::text FROM t;
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+INSERT INTO pg_temp.ids SELECT 'post', public.scrim_post_save((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol'),
+  jsonb_build_object('starts_at', now() + interval '1 day', 'ends_at', now() + interval '1 day 2 hours', 'format', '3 games', 'region', 'euw', 'rank', 5, 'note', 'Fearless'))::text;
+SELECT pg_temp.must_fail(format($$SELECT public.scrim_request_send(%L, %L)$$, (SELECT v FROM pg_temp.ids WHERE k = 'post'), (SELECT v FROM pg_temp.ids WHERE k = 'lol')), 'scrim : demande sur son propre créneau');
+SELECT pg_temp.must_fail(format($$SELECT public.scrim_request_send(%L, %L)$$, (SELECT v FROM pg_temp.ids WHERE k = 'post'), (SELECT v FROM pg_temp.ids WHERE k = 'valo')), 'scrim : équipe d''un autre jeu');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+SELECT pg_temp.must_fail(format($$SELECT public.scrim_post_save(%L, jsonb_build_object('starts_at', now() + interval '1 day', 'ends_at', now() + interval '1 day 2 hours'))$$, (SELECT v FROM pg_temp.ids WHERE k = 'lol')), 'scrim : un joueur publie un créneau');
+SELECT pg_temp.reset();
+SELECT pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
+SELECT pg_temp.ok(jsonb_array_length(public.scrim_board((SELECT v::uuid FROM pg_temp.ids WHERE k = 'delta_lol'), now(), now() + interval '3 days')) = 1, 'scrim : créneau visible par une autre structure du même jeu');
+SELECT pg_temp.ok(jsonb_array_length(public.scrim_board((SELECT v::uuid FROM pg_temp.ids WHERE k = 'delta_lol'), now(), now() + interval '3 days', 6, 9)) = 0, 'scrim : filtre de niveau');
+SELECT pg_temp.ok(public.scrim_board((SELECT v::uuid FROM pg_temp.ids WHERE k = 'delta_lol'), now(), now() + interval '3 days')::text NOT LIKE '%@alpha.gg%', 'scrim : aucune adresse e-mail dans le tableau');
+SELECT pg_temp.must_fail(format($$SELECT public.scrim_board(%L, now(), now() + interval '3 days')$$, (SELECT v FROM pg_temp.ids WHERE k = 'lol')), 'scrim : lire le tableau au nom d''une équipe d''une autre structure');
+INSERT INTO pg_temp.ids SELECT 'sreq', public.scrim_request_send((SELECT v::uuid FROM pg_temp.ids WHERE k = 'post'), (SELECT v::uuid FROM pg_temp.ids WHERE k = 'delta_lol'), 'Dispo pour 3 games ?')::text;
+SELECT pg_temp.must_fail(format($$SELECT public.scrim_request_respond(%L, true)$$, (SELECT v FROM pg_temp.ids WHERE k = 'sreq')), 'scrim : le demandeur accepte sa propre demande');
+SELECT pg_temp.reset();
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM public.notifications WHERE kind = 'scrim_request' AND user_id = '00000000-0000-0000-0000-00000000000a'), 'scrim : le staff de l''équipe est notifié de la demande');
+SELECT pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+SELECT pg_temp.ok(jsonb_array_length(public.scrim_inbox((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol')) #> '{posts,0,requests}') = 1, 'scrim : demande reçue dans la boîte');
+SELECT public.scrim_message_send((SELECT v::uuid FROM pg_temp.ids WHERE k = 'sreq'), 'Oui, 20h ?');
+SELECT pg_temp.ok(jsonb_array_length(public.scrim_thread((SELECT v::uuid FROM pg_temp.ids WHERE k = 'sreq')) -> 'messages') = 2, 'scrim : discussion entre les deux équipes');
+SELECT public.scrim_request_respond((SELECT v::uuid FROM pg_temp.ids WHERE k = 'sreq'), true);
+SELECT pg_temp.reset();
+SELECT pg_temp.ok((SELECT status FROM public.scrim_posts WHERE id = (SELECT v::uuid FROM pg_temp.ids WHERE k = 'post')) = 'matched', 'scrim : créneau réservé');
+SELECT pg_temp.ok((SELECT count(*) FROM public.events e JOIN public.event_teams et ON et.event_id = e.id
+                   WHERE et.team_id IN ((SELECT v::uuid FROM pg_temp.ids WHERE k = 'lol'), (SELECT v::uuid FROM pg_temp.ids WHERE k = 'delta_lol')) AND e.title LIKE 'Scrim vs %') = 2, 'scrim : ajouté au planning des deux équipes');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM public.notifications WHERE kind = 'scrim_accepted' AND user_id = '00000000-0000-0000-0000-0000000000ff'), 'scrim : le demandeur est prévenu');
+SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000002');
+SELECT pg_temp.must_fail(format($$SELECT public.scrim_thread(%L)$$, (SELECT v FROM pg_temp.ids WHERE k = 'sreq')), 'scrim : un tiers lit la discussion');
+SELECT pg_temp.reset();
+
 -- ── 11. Double authentification ───────────────────────────────────
 INSERT INTO auth.mfa_factors (user_id, status) VALUES ('00000000-0000-0000-0000-000000000001', 'verified');
 SELECT pg_temp.as_user('00000000-0000-0000-0000-000000000001');

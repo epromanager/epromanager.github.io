@@ -7,7 +7,8 @@ import { openPlatformMessage } from './announce.js';
 
 const KIND_ICON = { event_invite: 'calendar', event_moved: 'clock', event_cancelled: 'x', event_nudge: 'megaphone',
   ticket_new: 'inbox', ticket_update: 'message', ticket_reply: 'message', ticket_status: 'tick', idea_status: 'bulb',
-  platform_message: 'megaphone', result_due: 'trophy' };
+  platform_message: 'megaphone', result_due: 'trophy',
+  scrim_request: 'swords', scrim_accepted: 'tick', scrim_declined: 'x', scrim_message: 'message' };
 
 /** Lien vers ce que concerne une notification. */
 export function notifHref(n) {
@@ -21,6 +22,7 @@ export function notifHref(n) {
   if (n.kind === 'idea_status') return `#/support/ideas?id=${encodeURIComponent(d.idea_id)}`;
   if (n.kind === 'result_due' && d.org_slug && d.team_id) return `#/o/${encodeURIComponent(d.org_slug)}/t/${encodeURIComponent(d.team_id)}/stats?result=${encodeURIComponent(d.event_id)}`;
   if (n.kind === 'platform_message') return '#/';
+  if (n.kind.startsWith('scrim_') && d.org_slug && d.team_id) return `#/o/${encodeURIComponent(d.org_slug)}/t/${encodeURIComponent(d.team_id)}/scrims?req=${encodeURIComponent(d.request_id)}`;
   return '#/';
 }
 
@@ -29,7 +31,7 @@ export function notifText(n) {
   const when = d.starts_at ? fmt.dateTime(d.starts_at) : '';
   const key = n.kind === 'platform_message' && d.kind === 'patch_note' ? 'patch_note' : n.kind;
   return t(`notif.kind.${key}`, {
-    title: d.title || '', when, org: d.org_name || '', team: d.team_name || '', version: d.version || '', number: d.number || '', subject: d.subject || '',
+    title: d.title || '', when, org: d.org_name || '', team: d.team_name || '', version: d.version || '', other: d.other || '', other_org: d.other_org || '', number: d.number || '', subject: d.subject || '',
     status: d.status ? t(n.kind === 'idea_status' ? `ideas.status.${d.status}` : `support.status.${d.status}`) : '',
   });
 }

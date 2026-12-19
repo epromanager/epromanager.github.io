@@ -19,7 +19,7 @@ export const state = {
 };
 
 // Réglages personnels par défaut
-export const DEFAULT_PREFS = { notify: { event: true, ticket: true, idea: true }, discord_mentions: true, hour_format: 'auto', reduce_motion: false, compact: false };
+export const DEFAULT_PREFS = { notify: { event: true, ticket: true, idea: true, scrim: true }, discord_mentions: true, hour_format: 'auto', reduce_motion: false, compact: false };
 export const pref = (path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), state.prefs) ?? path.split('.').reduce((o, k) => o?.[k], DEFAULT_PREFS);
 
 /** Applique les préférences d'affichage (format horaire, animations réduites, densité). */

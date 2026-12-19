@@ -181,13 +181,14 @@ async function notifications(box) {
         ${toggle('event', pref('notify.event'), t('account.notifications.event'), t('account.notifications.event_text'))}
         ${toggle('ticket', pref('notify.ticket'), t('account.notifications.ticket'), t('account.notifications.ticket_text'))}
         ${toggle('idea', pref('notify.idea'), t('account.notifications.idea'), t('account.notifications.idea_text'))}
+        ${toggle('scrim', pref('notify.scrim'), t('account.notifications.scrim'), t('account.notifications.scrim_text'))}
       </div>`)}
       ${panel('Discord', `<div class="panel__body settings">
         ${toggle('discord_mentions', pref('discord_mentions'), t('account.notifications.discord'), t('account.notifications.discord_text'))}
       </div>`)}
     </form>`;
   bindAutoSave(box.querySelector('#nForm'), f => ({
-    notify: { event: f.event.checked, ticket: f.ticket.checked, idea: f.idea.checked }, discord_mentions: f.discord_mentions.checked,
+    notify: { event: f.event.checked, ticket: f.ticket.checked, idea: f.idea.checked, scrim: f.scrim.checked }, discord_mentions: f.discord_mentions.checked,
   }));
 }
 

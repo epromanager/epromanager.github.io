@@ -6,6 +6,7 @@ import { esc, icon, busy, formData, toast, toastError, confirmDialog, openModal,
 import { go } from '../app.js';
 import { VERSION } from '../data/version.js';
 import { FAQ } from '../data/faq.js';
+import { CONFIG } from '../config.js';
 
 const CATS = [['bug', 'activity'], ['question', 'help'], ['account', 'user'], ['billing', 'star'], ['other', 'message']];
 const IDEA_STATUS = ['new', 'review', 'planned', 'progress', 'done', 'declined'];
@@ -42,6 +43,7 @@ async function help(el) {
       </section>
       <div class="hcards">
         <a class="hcard" href="#/support/tickets/new">${icon('message')}<strong>${esc(t('support.help.contact'))}</strong><span>${esc(t('support.help.contact_text'))}</span></a>
+        <button type="button" class="hcard" id="discordHelp">${icon('discord')}<strong>${esc(t('support.discord.title'))}</strong><span>${esc(t('support.discord.text'))}</span></button>
         <a class="hcard" href="#/support/ideas">${icon('bulb')}<strong>${esc(t('support.help.ideas'))}</strong><span>${esc(t('support.help.ideas_text'))}</span></a>
       </div>
       <div class="grid grid--main">
@@ -64,6 +66,7 @@ async function help(el) {
         </div>
       </div>
     </div>`;
+  el.querySelector('#discordHelp')?.addEventListener('click', discordHelp);
   const qIn = el.querySelector('#faqQ');
   qIn.addEventListener('input', () => {
     const v = qIn.value.trim().toLowerCase();
@@ -360,3 +363,25 @@ function manageIdea(x, onDone) {
   });
 }
 
+
+// Contacter le support sur Discord : serveur E-Team Manager et pseudo du fondateur
+export function discordHelp() {
+  const invite = /^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(CONFIG.supportDiscordInvite || '') ? CONFIG.supportDiscordInvite : '';
+  const handle = CONFIG.supportDiscordHandle || '';
+  const m = openModal({
+    title: t('support.discord.title'),
+    body: `<div class="stack">
+      <p class="muted">${esc(t('support.discord.intro'))}</p>
+      <div class="dsc-row">${icon('users')}<div><strong>${esc(t('support.discord.server'))}</strong>
+        <small>${esc(invite ? t('support.discord.server_text') : t('support.discord.server_soon'))}</small></div>
+        ${invite ? `<a class="btn btn--primary" href="${esc(invite)}" target="_blank" rel="noopener noreferrer">${icon('external')}${esc(t('support.discord.join'))}</a>` : ''}</div>
+      ${handle ? `<div class="dsc-row">${icon('discord')}<div><strong>${esc(t('support.discord.direct'))}</strong>
+        <small>${esc(t('support.discord.direct_text'))}</small></div>
+        <button class="btn" data-copy>${icon('copy')}<span>${esc(handle)}</span></button></div>` : ''}
+      <p class="faint small">${esc(t('support.discord.ticket_hint'))}</p></div>`,
+    footer: `<a class="btn btn--ghost" href="#/support/tickets/new">${esc(t('support.help.contact'))}</a><button class="btn" data-close>${esc(t('common.close'))}</button>`,
+  });
+  m.querySelector('[data-copy]')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(handle); toast(t('support.discord.copied')); } catch { /* ignore */ }
+  });
+}

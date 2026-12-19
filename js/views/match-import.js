@@ -7,6 +7,7 @@ import { characters, charTile, accountOf, isBattleRoyale, matchSides, sideLabel 
 import { parseMatch, matchDetails, ImportError, IMPORT_HELP, IMPORT_LINKS } from '../core/importers.js';
 import { rosterOf } from './roster.js';
 import { richView } from '../core/rich.js';
+import { lolCustomGuide, guideSeen } from './import-guide.js';
 
 const KINDS = ['scrim', 'official', 'tournament', 'training'];
 const FETCHABLE = new Set(['league-of-legends', 'valorant']);
@@ -20,6 +21,7 @@ export const colsFor = (game, rows) => STAT_COLS[game.slug] || [...new Set(rows.
 export const STAT_COLS = {
   'league-of-legends': ['cs', 'gold', 'dmg', 'vision', 'pinks'],
   valorant: ['acs', 'adr', 'hs'],
+  'counter-strike-2': ['adr', 'hs', 'kd'],
   'rainbow-six-siege': ['hs'],
   'rocket-league': ['score', 'saves', 'shots'],
 };
@@ -36,8 +38,10 @@ function matchRoster(team, row) {
 }
 
 export async function importMatch(team, comps, onDone, opts = {}) {
-  await directory();
   const g = team.game;
+  // Première fois sur LoL : guide des parties personnalisées (Needlework), comme sur Lolineup
+  if (g.slug === 'league-of-legends' && !guideSeen()) return lolCustomGuide(() => importMatch(team, comps, onDone, opts));
+  await directory();
   const lib = g.has_characters ? await characters(g).catch(() => null) : null;
   const formats = IMPORT_HELP[g.slug] || ['table'];
   let parsed = null;
@@ -45,6 +49,7 @@ export async function importMatch(team, comps, onDone, opts = {}) {
   const m = openModal({
     title: t('import.title'), wide: true,
     body: `<div id="impBody">
+      ${g.slug === 'league-of-legends' ? `<p class="callout">${icon('bulb')}<span>${esc(t('guide.lol.callout'))} <button type="button" class="link" id="impGuide">${esc(t('guide.lol.open'))}</button></span></p>` : ''}
       ${FETCHABLE.has(g.slug) ? `<section class="imp-fetch">
         <label class="field"><span>${esc(t(`import.fetch.label_${g.slug === 'valorant' ? 'valo' : 'lol'}`))}</span>
           <span class="row"><input class="input" id="impId" maxlength="64" placeholder="${esc(g.slug === 'valorant' ? 'a1b2c3d4-…' : 'EUW1_7012345678')}" autocomplete="off">
@@ -86,6 +91,7 @@ export async function importMatch(team, comps, onDone, opts = {}) {
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('is-over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); });
   fileIn.addEventListener('change', () => { if (fileIn.files[0]) read(fileIn.files[0]); });
   m.querySelector('#impRead').addEventListener('click', () => read(m.querySelector('#impText').value));
+  m.querySelector('#impGuide')?.addEventListener('click', () => { closeModal(); lolCustomGuide(() => importMatch(team, comps, onDone, opts)); });
   // Import par identifiant de partie (API Riot / HenrikDev, côté serveur)
   const fetchErr = code => toast(t(`import.fetch.err.${code}`) === `import.fetch.err.${code}` ? t('import.fetch.err.api_error') : t(`import.fetch.err.${code}`), 'error');
   const call = async payload => {

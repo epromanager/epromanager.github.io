@@ -74,8 +74,7 @@
    "manage": "Gestion de l'équipe",
    "tasks": "Tâches",
    "docs": "Documents",
-   "scrims": "Trouver un scrim",
-   "players": "Trouver un joueur"
+   "scrims": "Trouver un scrim"
   },
   "skip": "Aller au contenu",
   "menu_short": "Menu",
@@ -1426,28 +1425,31 @@
    "saves": "Arrêts",
    "shots": "Tirs",
    "goals": "Buts",
-   "pinks": "Balises"
+   "pinks": "Balises",
+   "kd": "K/D"
   },
   "src": {
    "manual": "Saisie manuelle",
    "table": "Tableau (CSV / tableur)",
    "lol_rofl": "Replay LoL (.rofl)",
    "lol_api": "JSON API Riot (Match-V5)",
-   "lol_lcu": "JSON du client LoL (fin de partie)",
+   "lol_lcu": "JSON du client LoL (Needlework)",
    "valorant": "JSON de match Valorant",
    "r6_dissect": "Replay R6 via r6-dissect",
    "rl_ballchasing": "Replay ballchasing.com",
-   "rl_rrrocket": "Replay via rrrocket"
+   "rl_rrrocket": "Replay via rrrocket",
+   "cs_faceit": "Statistiques FACEIT (JSON)"
   },
   "how": {
    "lol_rofl": "dans le client LoL, onglet Profil > Historique, téléchargez le replay de la partie (personnalisées comprises), puis déposez le fichier .rofl (Documents\\League of Legends\\Replays).",
    "lol_api": "le JSON d'un match renvoyé par l'API Riot (parties classées ou codes de tournoi).",
-   "lol_lcu": "le bloc de statistiques de fin de partie exporté par un outil connecté au client.",
-   "valorant": "le JSON d'un match de l'API HenrikDev ou de l'API Riot (VAL-MATCH-V1).",
+   "lol_lcu": "le fichier .json de la partie récupéré dans le client LoL avec Needlework (/lol-match-history/v1/games/{gameId}). Seul moyen d'avoir les parties personnalisées : voir le guide.",
+   "valorant": "le JSON d'un match de l'API HenrikDev (parties personnalisées comprises) ou de l'API Riot (VAL-MATCH-V1).",
    "r6_dissect": "lancez r6-dissect sur le dossier du match (Documents\\My Games\\Rainbow Six - Siege\\…\\MatchReplay) avec l'option -o match.json, puis déposez le JSON.",
    "rl_ballchasing": "envoyez le replay sur ballchasing.com puis téléchargez le JSON de la partie (API).",
    "rl_rrrocket": "lancez rrrocket sur le fichier .replay et déposez le JSON obtenu.",
-   "table": "une ligne par joueur avec les colonnes équipe, joueur, personnage, K, D, A (+ autres colonnes chiffrées). Fonctionne pour tous les jeux, y compris CS2, Overwatch 2 et Apex."
+   "table": "une ligne par joueur avec les colonnes équipe, joueur, personnage, K, D, A (+ autres colonnes chiffrées). Fonctionne pour tous les jeux, y compris CS2, Overwatch 2 et Apex.",
+   "cs_faceit": "le JSON « match stats » d'un match FACEIT (API Data FACEIT : /matches/{id}/stats). Pour un serveur privé, utilisez le tableau."
   },
   "err": {
    "rofl": "Statistiques introuvables dans ce replay : le fichier est peut-être incomplet.",
@@ -1604,7 +1606,11 @@
    "idea_status": "Idée « {title} » : {status}",
    "platform_message": "Message de l'équipe E-Team Manager : {title}",
    "patch_note": "Nouvelle version {version} : découvrez les nouveautés",
-   "result_due": "{title} est terminé : rentrez le résultat pour {team}"
+   "result_due": "{title} est terminé : rentrez le résultat pour {team}",
+   "scrim_request": "{other} ({other_org}) demande votre scrim du {when}",
+   "scrim_accepted": "{other} a accepté votre scrim du {when} : il est dans votre planning",
+   "scrim_declined": "Scrim du {when} avec {other} : demande refusée",
+   "scrim_message": "Nouveau message de {other} pour le scrim du {when}"
   }
  },
  "account": {
@@ -1654,7 +1660,9 @@
    "idea": "Idées que je soutiens",
    "idea_text": "Quand une idée que vous avez proposée ou votée change de statut.",
    "discord": "Mentions Discord",
-   "discord_text": "Être mentionné (@vous) dans les annonces, rappels et relances du bot."
+   "discord_text": "Être mentionné (@vous) dans les annonces, rappels et relances du bot.",
+   "scrim": "Recherche de scrims",
+   "scrim_text": "Demandes reçues, réponses et messages des autres équipes."
   },
   "preferences": {
    "title": "Préférences",
@@ -1815,6 +1823,19 @@
    "title": "File du support",
    "subtitle": "Toutes les demandes des utilisateurs, les plus urgentes d'abord.",
    "empty": "Aucune demande dans cette file."
+  },
+  "discord": {
+   "title": "Contacter par Discord",
+   "text": "Le serveur E-Team Manager ou un message direct au fondateur.",
+   "intro": "Une question rapide, un bug à montrer en direct ? Retrouvez-nous sur Discord.",
+   "server": "Serveur Discord E-Team Manager",
+   "server_text": "Annonces, entraide entre structures et support.",
+   "server_soon": "Le serveur ouvre très bientôt.",
+   "join": "Rejoindre",
+   "direct": "Écrire au fondateur",
+   "direct_text": "Ajoutez ce pseudo sur Discord pour lui écrire directement.",
+   "copied": "Pseudo Discord copié",
+   "ticket_hint": "Pour un problème lié à votre compte ou à votre structure, une demande au support garde l'historique et le contexte technique."
   }
  },
  "ideas": {
@@ -1953,33 +1974,6 @@
    "support": "Support"
   }
  },
- "finder": {
-  "soon": "En développement",
-  "soon_short": "Bientôt",
-  "notify": "Vous serez prévenu dans la cloche dès l'ouverture.",
-  "scrims": {
-   "subtitle": "Des adversaires {game} à votre niveau, quand vous êtes disponibles.",
-   "title": "Le scrim finder {game} arrive",
-   "lead": "Publiez vos créneaux, trouvez des équipes {game} de votre niveau et calez un scrim en quelques clics, sans passer par dix serveurs Discord.",
-   "perk": {
-    "level": "Seulement des équipes {game}, filtrées par niveau et par région",
-    "slots": "Vos créneaux libres proposés automatiquement à partir des disponibilités",
-    "planning": "Le scrim accepté s'ajoute au planning et convoque les joueurs",
-    "results": "Résultats et statistiques reliés au scrim une fois joué"
-   }
-  },
-  "players": {
-   "subtitle": "Des joueurs {game} qui cherchent une équipe.",
-   "title": "Le recrutement {game} arrive",
-   "lead": "Publiez un poste libre dans l'équipe et parcourez les joueurs {game} disponibles, avec leur poste, leur rang et leurs disponibilités.",
-   "perk": {
-    "roles": "Recherche par poste : il vous manque un jungler, un support, un IGL…",
-    "rank": "Rangs lus depuis les comptes de jeu reliés",
-    "trial": "Invitation à une période d'essai en un clic",
-    "roster": "Le joueur retenu rejoint l'effectif avec son poste"
-   }
-  }
- },
  "public": {
   "settings": {
    "title": "Page publique",
@@ -2002,6 +1996,188 @@
    "instagram": "Instagram",
    "tiktok": "TikTok",
    "liquipedia": "Liquipedia"
+  }
+ },
+ "scrims": {
+  "subtitle": "Les créneaux de scrim des équipes {game}, jour par jour. Choisissez un adversaire à votre niveau.",
+  "tab_find": "Trouver",
+  "tab_mine": "Mes scrims",
+  "post": "Publier un créneau",
+  "edit_slot": "Modifier le créneau",
+  "publish": "Publier",
+  "days": "Jours",
+  "today": "Auj.",
+  "n_slots": "{n} dispo",
+  "rank_min": "Niveau min.",
+  "rank_max": "Niveau max.",
+  "region": "Serveur",
+  "any": "Tous",
+  "any_rank": "Tous niveaux",
+  "see_roster": "Voir l'effectif ({n} joueurs)",
+  "no_rank": "Non classé",
+  "no_roster": "Effectif non renseigné.",
+  "w": "V",
+  "l": "D",
+  "your_slot": "Votre créneau · {n} demande(s)",
+  "manage": "Gérer",
+  "ask": "Demander ce scrim",
+  "discuss": "Discuter",
+  "staff_only": "Le staff de l'équipe peut demander ce scrim.",
+  "empty_title": "Aucun créneau ce jour-là",
+  "empty_text": "Changez de jour ou de niveau, ou publiez votre propre créneau : les équipes du même jeu vous enverront leurs demandes.",
+  "my_posts": "Mes créneaux",
+  "sent": "Mes demandes envoyées",
+  "no_posts": "Aucun créneau publié.",
+  "no_sent": "Aucune demande envoyée.",
+  "no_request": "Pas encore de demande. Les équipes intéressées apparaîtront ici.",
+  "cancel_slot": "Retirer",
+  "accept": "Accepter",
+  "decline": "Refuser",
+  "withdraw": "Annuler la demande",
+  "accepted_toast": "Scrim confirmé : il est dans le planning des deux équipes.",
+  "post_help": "Votre créneau est visible par toutes les équipes du même jeu. Vous choisissez ensuite parmi les demandes reçues.",
+  "start": "Début",
+  "end": "Fin",
+  "format": "Format",
+  "our_rank": "Notre niveau",
+  "wanted_min": "Adversaire, niveau min.",
+  "wanted_max": "Adversaire, niveau max.",
+  "note": "Précisions",
+  "note_ph": "Fearless draft, prio côté bleu, vocal en anglais…",
+  "published": "Créneau publié",
+  "ask_title": "Demander un scrim à {team}",
+  "message": "Message (facultatif)",
+  "message_ph": "Présentez votre équipe, proposez un détail…",
+  "send_request": "Envoyer la demande",
+  "request_sent": "Demande envoyée. Vous serez prévenu de la réponse.",
+  "thread_title": "Scrim avec {team}",
+  "no_messages": "Pas encore de message.",
+  "write": "Écrire à l'autre équipe…",
+  "send": "Envoyer",
+  "status": {
+   "pending": "En attente",
+   "accepted": "Accepté",
+   "declined": "Refusé",
+   "withdrawn": "Annulé"
+  },
+  "post_status": {
+   "open": "Ouvert",
+   "matched": "Réservé",
+   "cancelled": "Retiré"
+  },
+  "err": {
+   "post_closed": "Ce créneau n'est plus disponible.",
+   "own_post": "C'est votre propre créneau.",
+   "other_game": "Ce créneau est pour un autre jeu.",
+   "already_requested": "Vous avez déjà demandé ce scrim.",
+   "not_pending": "Cette demande a déjà reçu une réponse.",
+   "bad_date": "Date invalide : choisissez un créneau dans les 60 prochains jours.",
+   "too_many_posts": "Trop de créneaux ouverts : retirez-en avant d'en publier d'autres.",
+   "rate_limited": "Trop de messages d'un coup, patientez une minute.",
+   "end_before": "La fin doit être après le début."
+  }
+ },
+ "guide": {
+  "skip": "Passer",
+  "next": "Suivant",
+  "prev": "Retour",
+  "import_now": "Importer une partie",
+  "step": "Étape {n} sur {total}",
+  "lol": {
+   "callout": "Scrim en partie personnalisée ?",
+   "open": "Voir comment récupérer le fichier",
+   "s1_title": "Importer une partie personnalisée",
+   "s1_p1": "Les statistiques des parties personnalisées (vos scrims) <strong>ne sont pas disponibles via l'API publique de Riot</strong> : seuls les joueurs qui <strong>ont joué la partie</strong> peuvent y accéder.",
+   "s1_p2": "La solution : récupérer le fichier de la partie depuis <strong>le client League of Legends</strong> d'un des joueurs, avec l'outil gratuit <strong>Needlework</strong> (développé par BlossomiShymae).",
+   "steps": "Les étapes",
+   "l1": "<strong>Installer .NET 8</strong>, le composant Windows officiel dont Needlework a besoin",
+   "l2": "<strong>Installer Needlework</strong>",
+   "l3": "<strong>Télécharger</strong> le fichier .json de vos parties avec Needlework",
+   "l4": "<strong>Importer</strong> le fichier .json ici",
+   "alt": "Autre solution : le replay .rofl (client LoL → Profil → Historique → télécharger le replay), déposé tel quel. Il contient moins de détails sur les objectifs.",
+   "s2_title": "1. Installer .NET 8",
+   "s2_p1": "Pour lancer <strong>Needlework</strong>, il faut <strong>.NET 8 Desktop Runtime</strong> (Windows x64), un composant officiel de Microsoft. Si vous l'avez déjà, passez à l'étape suivante.",
+   "s2_btn": "Télécharger .NET 8 sur microsoft.com",
+   "s2_hint": "Sur la page Microsoft, choisissez « .NET Desktop Runtime 8 » → Windows → x64, puis lancez l'installation.",
+   "s3_title": "2. Installer Needlework",
+   "s3_p1": "Téléchargez <strong>Needlework</strong> depuis sa page officielle GitHub (fichier <code>NeedleworkDotNet-win-x64.zip</code>), décompressez-le, puis lancez <code>Needlework.Net.exe</code>.",
+   "s3_btn": "Télécharger Needlework (GitHub)",
+   "s3_hint": "Needlework est un logiciel libre (licence MIT) qui dialogue avec le client LoL installé sur votre ordinateur. Il ne touche pas au jeu.",
+   "s3_indep": "E-Team Manager n'est pas lié à l'auteur de Needlework ni à Riot Games.",
+   "s4_title": "3. Télécharger le fichier de la partie",
+   "s4_warn_t": "Important",
+   "s4_warn": "Le client League of Legends doit être <em>ouvert</em> et vous devez être <em>connecté</em>. Seul un joueur qui <em>a joué la partie</em> peut la récupérer.",
+   "s4_1": "Dans le client LoL, ouvrez <strong>Profil → Historique</strong> et copiez l'<strong>ID de la partie</strong> (survolez la partie, « ID partie »).",
+   "s4_2": "Dans Needlework, ouvrez l'onglet <strong>Endpoints</strong> (icône liste, à gauche).",
+   "s4_3": "Tapez <code>history</code> dans la recherche et choisissez <strong>Plugin lol-match-history</strong>.",
+   "s4_4": "Sélectionnez <code>/lol-match-history/v1/games/{gameId}</code>.",
+   "s4_5": "Collez l'ID de la partie dans le champ <strong>Value</strong>.",
+   "s4_6": "Cliquez sur <strong>Send</strong>.",
+   "s4_7": "Le fichier est trop gros pour être affiché : cliquez sur <strong>Open</strong>, il s'ouvre dans le Bloc-notes.",
+   "s4_8": "Faites <strong>Fichier → Enregistrer sous</strong> et gardez le fichier .json (le nom n'a pas d'importance).",
+   "s4_end": "Déposez ce fichier .json à l'étape suivante. Recommencez pour chaque partie du scrim."
+  }
+ },
+ "tour": {
+  "welcome": {
+   "title": "Bienvenue sur E-Team Manager",
+   "end": "Créer ma structure"
+  },
+  "w1": {
+   "h": "Gérez toute votre structure au même endroit",
+   "p": "Planning, disponibilités, compositions, statistiques et recherche de scrims : tout ce dont vos équipes ont besoin, gratuitement. On vous montre le chemin en une minute."
+  },
+  "w2": {
+   "h": "1. Créez votre structure",
+   "p": "Donnez-lui un nom, un tag et une couleur, puis cochez les jeux de vos équipes. Une équipe est créée pour chaque jeu ; vous pourrez en ajouter d'autres ensuite."
+  },
+  "w3": {
+   "h": "2. Invitez vos joueurs et votre staff",
+   "p": "Un lien d'invitation suffit. Chacun choisit son rôle (joueur, remplaçant, coach, manager…) et ne voit que ses équipes."
+  },
+  "w4": {
+   "h": "3. Organisez la semaine",
+   "p": "Ajoutez scrims et matchs au planning : les joueurs sont convoqués, répondent présent ou absent, et vous suivez les résultats."
+  },
+  "tour": {
+   "title": "Visite rapide",
+   "end": "C'est parti"
+  },
+  "t1": {
+   "h": "Deux espaces",
+   "p": "« Équipes » pour le quotidien de chaque équipe (planning, compos, stats). « Admin » pour gérer la structure : équipes, membres, rôles, réglages. Un joueur ne voit que l'espace de son équipe."
+  },
+  "t2": {
+   "h": "Invitations et membres",
+   "p": "Créez un lien d'invitation par équipe et par rôle, partagez-le sur Discord. Les membres arrivent directement dans la bonne équipe."
+  },
+  "t3": {
+   "h": "Planning",
+   "p": "Scrims, matchs officiels, entraînements, reviews. Chaque événement convoque les joueurs, qui répondent depuis le site ou Discord."
+  },
+  "t4": {
+   "h": "Disponibilités",
+   "p": "Chaque joueur indique ses créneaux de la semaine : vous voyez d'un coup d'œil quand l'équipe est complète."
+  },
+  "t5": {
+   "h": "Compositions et pools",
+   "p": "Préparez vos compositions par map et suivez le pool de personnages de chaque joueur."
+  },
+  "t6": {
+   "h": "Statistiques et import",
+   "p": "Saisissez un résultat ou importez la partie (replay, JSON) : bilans par map, par joueur, et analyse détaillée pour League of Legends."
+  },
+  "t7": {
+   "h": "Trouver un scrim",
+   "p": "Parcourez les créneaux des autres équipes de votre jeu, filtrez par niveau, envoyez une demande ou publiez le vôtre."
+  },
+  "t8": {
+   "h": "Discord",
+   "p": "Ajoutez le bot : annonces, rappels et réponses aux convocations directement sur votre serveur."
+  },
+  "t9": {
+   "h": "Besoin d'aide ?",
+   "p": "Le centre d'aide, le support et notre Discord sont dans le menu « ? » en haut à droite."
   }
  }
 }

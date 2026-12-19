@@ -16,4 +16,7 @@ export const CONFIG = Object.freeze({
   discordClientId: '__DISCORD_CLIENT_ID__',
   // Adresse de contact affichée dans le pied de page
   contactEmail: '',
+  // Support sur Discord (Aide → Contacter par Discord) : invitation du serveur E-Team Manager (vide tant qu'il n'existe pas)
+  supportDiscordInvite: '',
+  supportDiscordHandle: 'ks_natio.',
 });

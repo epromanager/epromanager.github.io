@@ -110,3 +110,55 @@ test('JSON inconnu : erreur par jeu', async () => {
   await assert.rejects(() => parseMatch('{"foo":1}', { game: { slug: 'valorant' } }), e => e instanceof ImportError && e.message === 'unknown:valorant');
   await assert.rejects(() => parseMatch('   '), e => e instanceof ImportError && e.message === 'empty');
 });
+
+test('LoL JSON du client (Needlework, partie personnalisée)', async () => {
+  const lanes = [['TOP', 'SOLO'], ['JUNGLE', 'NONE'], ['MIDDLE', 'SOLO'], ['BOTTOM', 'DUO_CARRY'], ['BOTTOM', 'DUO_SUPPORT']];
+  const o = {
+    endOfGameResult: 'GameComplete', gameCreation: 1768589540247, gameDuration: 1959, gameId: 7688068766, gameMode: 'CLASSIC', gameType: 'CUSTOM_GAME', mapId: 11,
+    participantIdentities: NAMES.map((n, i) => ({ participantId: i + 1, player: { gameName: n, tagLine: 'EUW', platformId: 'EUW1', puuid: `p${i}`, summonerName: '' } })),
+    participants: NAMES.map((n, i) => ({ participantId: i + 1, teamId: i < 5 ? 100 : 200, championId: 266 + i,
+      stats: { kills: 2 + i, deaths: 3, assists: 6, goldEarned: 10000 + i * 300, totalMinionsKilled: 170, neutralMinionsKilled: 8, totalDamageDealtToChampions: 16000 + i * 500,
+        visionScore: 25 + i, visionWardsBoughtInGame: i % 5 === 4 ? 7 : 1, win: i >= 5 },
+      timeline: { lane: lanes[i % 5][0], role: lanes[i % 5][1] } })),
+    teams: [{ teamId: 100, win: 'Fail', firstTower: false, towerKills: 3 }, { teamId: 200, win: 'Win', firstTower: true, towerKills: 10 }],
+  };
+  const lib = { list: NAMES.map((_, i) => ({ key: String(266 + i), name: CHAMPS[i] })) };
+  const m = await parseMatch(JSON.stringify(o), { lib });
+  assert.equal(m.source, 'lol_lcu');
+  assert.equal(m.ext_id, 'EUW1_7688068766');
+  assert.equal(m.duration, 1959);
+  assert.equal(m.teams[0].won, false);
+  assert.equal(m.teams[1].won, true);
+  assert.deepEqual(m.teams[0].players.map(p => p.stats.role), ['top', 'jungle', 'middle', 'bottom', 'utility']);
+  assert.equal(m.teams[0].players[0].character, 'Renekton');
+  assert.equal(m.teams[0].players[0].account, 'Kaze#EUW');
+  assert.equal(m.teams[0].players[4].stats.pinks, 7);
+  assert.equal(matchDetails(m, 0).first_tower, 'them');
+});
+
+test('CS2 : statistiques de match FACEIT', async () => {
+  const pl = (n, k) => ({ nickname: n, player_stats: { Kills: String(k), Deaths: '15', Assists: '4', ADR: '88.4', 'Headshots %': '52', 'K/D Ratio': '1.2', MVPs: '3' } });
+  const o = { rounds: [{ match_id: '1-abc', round_stats: { Map: 'de_mirage', Rounds: '24', Score: '13 / 11', Winner: 'team1' },
+    teams: [{ team_id: 'team1', team_stats: { Team: 'NOVA', 'Final Score': '13', 'Team Win': '1' }, players: [pl('Kaze', 22), pl('Rook', 18)] },
+            { team_id: 'team2', team_stats: { Team: 'SOLAR', 'Final Score': '11', 'Team Win': '0' }, players: [pl('S1', 17)] }] }] };
+  const m = await parseMatch(JSON.stringify(o));
+  assert.equal(m.source, 'cs_faceit');
+  assert.equal(m.map, 'Mirage');
+  assert.equal(m.rounds, 24);
+  assert.equal(m.teams[0].won, true);
+  assert.equal(m.teams[0].score, 13);
+  assert.equal(m.teams[0].players[0].k, 22);
+  assert.equal(m.teams[0].players[0].stats.adr, 88);
+});
+
+test('R6 r6-dissect et Rocket League ballchasing (fichiers de référence)', async () => {
+  const fx = new URL('./fixtures/', import.meta.url);
+  const { readFileSync, existsSync } = await import('node:fs');
+  for (const [f, src] of [['r6-dissect.json', 'r6_dissect'], ['rl-ballchasing.json', 'rl_ballchasing']]) {
+    if (!existsSync(new URL(f, fx))) continue;
+    const m = await parseMatch(readFileSync(new URL(f, fx), 'utf8'));
+    assert.equal(m.source, src);
+    assert.equal(m.teams.length, 2);
+    assert.ok(m.teams[0].players.length >= 3);
+  }
+});
