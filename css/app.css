@@ -2024,7 +2024,6 @@ textarea[data-rich="doc"] + .rte .rte__body { min-height: 420px; padding: 22px 2
 .radar__role { font-weight: 600; fill: var(--text); }
 .radar__val { font-variant-numeric: tabular-nums; }
 
-.nav-soon { margin-left: auto; padding: 1px 6px; border-radius: 999px; font-size: .6875rem; font-weight: 600; color: var(--text-2); background: var(--panel-3); }
 .pub-link { display: flex; gap: 8px; flex-wrap: wrap; }
 .pub-link .input { flex: 1 1 260px; min-width: 0; font-size: .8125rem; }
 fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }

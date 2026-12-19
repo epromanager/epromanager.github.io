@@ -312,7 +312,7 @@ function sidebar(ctx, r) {
   if (area === 'team' && team) {
     const link = s => {
       const active = r.area === 'team' && r.name === s.key;
-      return `<a class="nav-link${active ? ' active' : ''}" href="${teamHref(team.id, s.key)}" data-key="${s.key}"${active ? ' aria-current="page"' : ''}>${icon(s.icon)}<span>${esc(sectionLabel('team', s.key, team))}</span>${s.soon ? `<span class="nav-soon">${esc(t('finder.soon_short'))}</span>` : ''}</a>`;
+      return `<a class="nav-link${active ? ' active' : ''}" href="${teamHref(team.id, s.key)}" data-key="${s.key}"${active ? ' aria-current="page"' : ''}>${icon(s.icon)}<span>${esc(sectionLabel('team', s.key, team))}</span></a>`;
     };
     const vis = TEAM_SECTIONS.filter(s => teamSectionOk(s, team));
     nav += vis.filter(s => s.group === 'team').map(link).join('');
