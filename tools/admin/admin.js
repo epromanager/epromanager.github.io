@@ -54,12 +54,19 @@ export function toHtml(src) {
 async function start() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return login();
+  if (await needsMfa()) return mfaStep();
   try { await rpc('staff_platform_overview'); } catch {
     root.innerHTML = `<main class="center"><h1>Accès refusé</h1><p class="muted">Ce compte n'est pas membre de l'équipe E-Team Manager.</p><button class="btn" id="out">Se déconnecter</button></main>`;
     root.querySelector('#out').onclick = async () => { await sb.auth.signOut(); login(); };
     return;
   }
   shell(data.session.user);
+}
+
+// Session à l'échelon 1 alors que le compte a une double authentification : il faut le code.
+async function needsMfa() {
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !!aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2';
 }
 
 function login() {
@@ -73,17 +80,15 @@ function login() {
     const f = e.target;
     const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
     if (error) return fail(error);
-    mfaStep();
+    start();
   };
 }
 
 // Si le compte a une double authentification, la base n'accepte les actions staff qu'après le code (session aal2).
 async function mfaStep() {
-  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (!aal || aal.currentLevel === 'aal2' || aal.nextLevel !== 'aal2') return start();
   const { data: list } = await sb.auth.mfa.listFactors();
   const factor = (list?.totp || []).find(f => f.status === 'verified');
-  if (!factor) return start();
+  if (!factor) { root.innerHTML = `<main class="center"><h1>Double authentification</h1><p class="muted">Aucun facteur vérifié trouvé pour ce compte.</p><button class="btn" id="out">Se déconnecter</button></main>`; root.querySelector('#out').onclick = async () => { await sb.auth.signOut(); login(); }; return; }
   root.innerHTML = `<main class="center"><form class="card login" id="mf">
       <h1>Code de vérification</h1><p class="muted">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
       <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus></label>
