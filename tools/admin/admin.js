@@ -73,6 +73,26 @@ function login() {
     const f = e.target;
     const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
     if (error) return fail(error);
+    mfaStep();
+  };
+}
+
+// Si le compte a une double authentification, la base n'accepte les actions staff qu'après le code (session aal2).
+async function mfaStep() {
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!aal || aal.currentLevel === 'aal2' || aal.nextLevel !== 'aal2') return start();
+  const { data: list } = await sb.auth.mfa.listFactors();
+  const factor = (list?.totp || []).find(f => f.status === 'verified');
+  if (!factor) return start();
+  root.innerHTML = `<main class="center"><form class="card login" id="mf">
+      <h1>Code de vérification</h1><p class="muted">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
+      <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus></label>
+      <button class="btn btn--primary">Valider</button></form></main>`;
+  root.querySelector('#mf').onsubmit = async e => {
+    e.preventDefault();
+    const code = e.target.code.value.trim();
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+    if (error) return fail(error);
     start();
   };
 }
